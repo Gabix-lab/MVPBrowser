@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sotet tema (a rendszer ejszakai modjahoz) -->
+    <color name="window_bg">#0F1012</color>
+    <color name="toolbar_bg">#1B1C1F</color>
+    <color name="toolbar_icon">#E8EAED</color>
+    <color name="divider">#2E3034</color>
+    <color name="accent">#8AB4F8</color>
+    <color name="url_bg">#2A2C30</color>
+    <color name="text_primary">#E8EAED</color>
+    <color name="text_secondary">#9AA0A6</color>
+    <!-- Lapvalaszto (kartyas attekinto) -->
+    <color name="tab_card">#25272B</color>
+    <color name="tab_card_header">#1B1C1F</color>
+    <color name="on_accent">#10131A</color>
+    <color name="tab_segment_on">#2E8AB4F8</color>
+    <color name="tab_row_active">#268AB4F8</color>
+    <!-- Elozmenyek kepernyo -->
+    <color name="history_icon_bg">#25272B</color>
+    <!-- Bingeszes adatok torlese kepernyo -->
+    <color name="settings_card_bg">#1E2023</color>
+</resources>

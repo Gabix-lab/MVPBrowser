@@ -1,0 +1,19 @@
+[package]
+name = "browser-core"
+version = "0.1.0"
+edition = "2021"
+description = "MVP Browser (me.gabix.mvpbrowser): bongeszo mag (URL feloldas, sator blokkolas, elozmenyek) Androidra, JNI-n keresztul"
+
+[lib]
+name = "browser_core"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+jni = { version = "0.21", default-features = false }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

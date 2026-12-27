@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MVP Browser</string>
+    <string name="url_hint">Keresés vagy cím</string>
+
+    <string name="cd_back">Vissza</string>
+    <string name="cd_forward">Előre</string>
+    <string name="cd_reload">Újratöltés</string>
+    <string name="cd_stop">Betöltés leállítása</string>
+    <string name="cd_menu">Menü</string>
+    <string name="cd_tabs">Lapok</string>
+
+    <!-- Lapkezelo -->
+    <string name="menu_new_tab">Új lap</string>
+    <string name="tabs_title">Lapok</string>
+    <string name="tabs_new">Új lap</string>
+    <string name="tabs_close">Lap bezárása</string>
+    <string name="tabs_limit">Legfeljebb %1$d lap nyitható egyszerre.</string>
+    <string name="tabs_current_cd">Aktív lap</string>
+    <string name="ctx_open_new_tab">Megnyitás új lapon</string>
+    <string name="tabs_untitled">Névtelen lap</string>
+    <string name="tabs_active_badge">Aktív</string>
+    <string name="tabs_search_hint">Keresés a lapok között</string>
+    <string name="tabs_no_results">Nincs találat a lapok között</string>
+    <string name="tabs_view_grid">Rácsnézet</string>
+    <string name="tabs_view_list">Listanézet</string>
+    <string name="tabs_close_all">Összes lap bezárása</string>
+    <string name="tabs_close_all_confirm">Biztosan bezárod az összes lapot?</string>
+    <string name="tabs_menu">Lapok menüje</string>
+
+    <string name="menu_home">Kezdőlap</string>
+    <string name="menu_history">Előzmények</string>
+    <string name="menu_blocking_on">Sávszűrő: bekapcsolva</string>
+    <string name="menu_blocking_off">Sávszűrő: kikapcsolva</string>
+    <string name="menu_source">Oldal forrása</string>
+    <string name="menu_share">Oldal megosztása</string>
+
+    <string name="source_title">Oldal forrása</string>
+    <string name="source_title_picking">Oldal forrása · kijelölés az oldalon</string>
+    <string name="source_pick">Kijelölés az oldalon</string>
+    <string name="source_pick_off_cd">Kijelölés az oldalon kikapcsolása</string>
+    <string name="source_pick_on">Kijelölés bekapcsolva: koppints az oldalon egy elemre</string>
+    <string name="source_pick_off">Kijelölés kikapcsolva</string>
+    <string name="source_page_loading">Az oldal még töltődik, próbáld kicsit később.</string>
+    <string name="source_copy">Forrás másolása</string>
+    <string name="source_copied">Forrás a vágólapra másolva.</string>
+    <string name="source_copy_failed">A másolás nem sikerült.</string>
+    <string name="source_empty">Ehhez az oldalhoz nem érhető el forrás.</string>
+    <string name="source_not_loaded">Nincs betöltött oldal.</string>
+    <string name="source_find">Keresés a forrásban</string>
+    <string name="source_find_hint">Keresés a forrásban</string>
+    <string name="source_find_prev">Előző találat</string>
+    <string name="source_find_next">Következő találat</string>
+    <string name="menu_about">Névjegy</string>
+
+    <!-- Kereses az oldalon -->
+    <string name="menu_find">Keresés az oldalon</string>
+    <string name="menu_login">Bejelentkezés Google-fiókkal</string>
+    <string name="find_hint">Keresés az oldalon</string>
+    <string name="find_prev">Előző találat</string>
+    <string name="find_next">Következő találat</string>
+    <string name="find_no_hits">Nincs találat</string>
+    <string name="find_not_loaded">Az oldal még töltődik, próbáld kicsit később.</string>
+
+    <!-- URL sav -->
+    <string name="url_clear">Cím törlése</string>
+    <string name="exit_confirm">Nyomd meg még egyszer a kilépéshez</string>
+
+    <!-- Hosszu nyomas linken -->
+    <string name="ctx_copy_link">Link másolása</string>
+    <string name="ctx_share_link">Link megosztása</string>
+    <string name="link_copied">Link a vágólapra másolva.</string>
+
+    <!-- Videolink-sav a kepernyo tetejen -->
+    <string name="video_link_open">Videó linkjének megnyitása: %1$s</string>
+    <string name="video_link_copy">Másolás</string>
+    <string name="video_link_copy_cd">Videó link másolása: %1$s</string>
+    <string name="video_link_download">Letöltés</string>
+    <string name="video_link_download_cd">Videó letöltése: %1$s</string>
+    <string name="video_link_close">Videó linkek sávjának elrejtése</string>
+    <string name="video_link_failed">A link nem nyitható meg.</string>
+
+    <!-- Baratsagos hibaoldal -->
+    <string name="err_offline_title">Nincs internetkapcsolat</string>
+    <string name="err_offline_body">Ellenőrizd a Wi-Fi-t vagy a mobiladatot, majd próbáld újra.</string>
+    <string name="err_host_title">A cím nem található</string>
+    <string name="err_host_body">Ellenőrizd az URL-t, vagy próbáld újra kicsit később.</string>
+    <string name="err_timeout_title">Az oldal nem válaszol</string>
+    <string name="err_timeout_body">A kiszolgáló túl sokáig nem válaszolt. Próbáld újra.</string>
+    <string name="err_connect_title">Nem sikerült a kapcsolódás</string>
+    <string name="err_connect_body">A kiszolgáló nem érhető el. Ellenőrizd a kapcsolatot, majd próbáld újra.</string>
+    <string name="err_ssl_title">A kapcsolat nem biztonságos</string>
+    <string name="err_ssl_body">Az oldal tanúsítványa érvénytelen, ezért nem nyitottuk meg.</string>
+    <string name="err_generic_title">Az oldal nem tölthető be</string>
+    <string name="err_generic_body">Váratlan hiba történt. Próbáld újra.</string>
+    <string name="err_retry">Újrapróbálás</string>
+    <string name="err_home">Kezdőlap</string>
+    <string name="err_url_label">Kért cím</string>
+
+    <string name="history_title">Előzmények</string>
+    <string name="history_empty">Még nincs előzmény.</string>
+    <string name="history_clear_link">Böngészési adatok törlése…</string>
+    <string name="history_search">Keresés az előzményekben</string>
+    <string name="history_no_results">Nincs találat az előzményekben.</string>
+    <string name="history_today">Ma</string>
+    <string name="history_yesterday">Tegnap - %1$s</string>
+    <string name="history_delete">Előzmény törlése</string>
+    <string name="history_search_close">Keresés bezárása</string>
+    <string name="close">Bezárás</string>
+    <string name="cancel">Mégse</string>
+    <string name="clear">Törlés</string>
+
+    <!-- Bingeszes adatok torlese kepernyo -->
+    <string name="clear_data_title">Böngészési adatok törlése</string>
+    <string name="clear_data_period">Időszak</string>
+    <string name="clear_data_period_note">Az időszak csak a böngészési előzményekre vonatkozik.</string>
+    <string name="clear_data_period_all">Minden idő</string>
+    <string name="clear_data_period_hour">Az elmúlt órából</string>
+    <string name="clear_data_period_day">Az elmúlt 24 órából</string>
+    <string name="clear_data_period_week">Az elmúlt 7 napból</string>
+    <string name="clear_data_period_month">Az elmúlt 4 hétből</string>
+    <string name="clear_data_history">Böngészés előzményei</string>
+    <string name="clear_data_history_count">%1$d bejegyzés</string>
+    <string name="clear_data_cookies">Cookie-k és webhelyadatok</string>
+    <string name="clear_data_cookies_desc">A webhelyekről kijelentkeztet.</string>
+    <string name="clear_data_cache">A gyorsítótárban szereplő képek és fájlok</string>
+    <string name="clear_data_cache_desc">Előfordulhat, hogy egyes webhelyek lassabban töltődnek be, amikor legközelebb felkeresi őket.</string>
+    <string name="clear_data_tabs">Lapok</string>
+    <string name="clear_data_tabs_count">%1$d lap ezen az eszközön – nem törlődnek.</string>
+    <string name="clear_data_no_tabs">Nincs nyitott lap</string>
+    <string name="clear_data_passwords">Mentett jelszavak</string>
+    <string name="clear_data_autofill">Automatikus kitöltési űrlapadatok</string>
+    <string name="clear_data_none">Nincs</string>
+    <string name="clear_data_button">Adatok törlése</string>
+    <string name="clear_data_done">Adatok törölve.</string>
+    <string name="clear_data_help_title">Böngészési adatok törlése</string>
+    <string name="clear_data_help_text">A kijelölt adatok véglegesen törlődnek erről az eszközről.\n\n• Az előzmények törlése után a lista kiürül.\n• A cookie-k törlése kijelentkeztet a webhelyekről.\n• A gyorsítótár törlése után az oldalak lassabban tölthetnek be.\n• A nyitott lapok érintetlenek maradnak, őket semmi nem zárja be.\n\nAz időszak csak a böngészési előzményekre vonatkozik; a cookie-k és a gyorsítótár mindig teljesen törlődnek.\n\nA mentett jelszavak és az űrlapadatok kezelését ez a böngésző nem támogatja, ezért ilyen adatokat nem is tárol.</string>
+
+    <string name="about_title">Névjegy</string>
+    <string name="about_text">MVP Browser %1$s\n\nA felület és a mag Rustban íródott (URL-feloldás, sávszűrő, előzmények), az oldalak megjelenítését az Android rendszer WebView-ja (Chromium) végzi.\n\nCsomag: me.gabix.mvpbrowser\nKezdőlap: Google\nKereső: Google\nSütik: engedélyezve (első és harmadik féltől is, a Google-bejelentkezéshez)\nGoogle-fiók: bejelentkezés a menüből\nBlokkolt kérések ebben a munkamenetben: %2$d</string>
+    <string name="no_app_to_open">Nincs alkalmazás, ami meg tudná nyitni.</string>
+    <string name="popup_title">Előugró ablak</string>
+    <string name="download_started">Letöltés elindítva</string>
+    <string name="download_failed">A letöltés nem indítható.</string>
+    <string name="share_subject">Megosztás</string>
+
+    <!-- Beallitasok -->
+    <string name="settings_title">Beállítások</string>
+    <string name="settings_homepage">Kezdőlap</string>
+    <string name="settings_homepage_desc">A kezdőlap gomb és az üres új lap ezt nyitja meg.</string>
+    <string name="settings_save">Mentés</string>
+    <string name="settings_saved">Beállítás mentve.</string>
+    <string name="settings_home_invalid">A kezdőlap címe érvénytelen.</string>
+    <string name="settings_search">Keresőmotor</string>
+    <string name="settings_search_desc">A beírt keresőszavakat ezzel keresi.</string>
+    <string name="settings_blocking">Sávszűrő</string>
+    <string name="settings_blocking_desc">Hirdetések és követők blokkolása a szűrőlisták alapján.</string>
+    <string name="settings_cookie">Cookie-sáv automatikus kezelése</string>
+    <string name="settings_cookie_desc">Az „Elutasítom” gombra koppint, ha van ilyen; elfogadni csak akkor fogad el, ha a sáv valóban cookie-figyelmeztetés.</string>
+    <string name="settings_private_default">Privát lap alapértelmezettként</string>
+    <string name="settings_private_default_desc">Az új lapok és a külső linkek privát lapon nyílnak meg.</string>
+    <string name="settings_desktop">Asztali nézet</string>
+    <string name="settings_desktop_desc">A webhelyeket asztali böngészőként kéri le. Újratöltés után érvényes.</string>
+    <string name="settings_zoom">Szövegméret</string>
+    <string name="settings_zoom_value">%1$d%%</string>
+    <string name="settings_dark">Sötét téma kényszerítése</string>
+    <string name="settings_dark_desc">Világos oldalakat is sötétre színez. Újratöltés után érvényes.</string>
+
+    <!-- Szurolistak -->
+    <string name="filters_title">Szűrőlisták és kivételek</string>
+    <string name="filters_update">Szűrőlisták frissítése</string>
+    <string name="filters_updating">Szűrőlisták frissítése…</string>
+    <string name="filters_loading">Szűrőlisták betöltése…</string>
+    <string name="filters_builtin">Beépített lista</string>
+    <string name="filters_downloaded">Letöltött lista · %1$s</string>
+    <string name="filters_never">még nem frissített</string>
+    <string name="filters_disabled">Kikapcsolva</string>
+    <string name="filters_counts">%1$d hálózati, %2$d kozmetikai szabály</string>
+    <string name="filters_exceptions">Kivételes oldalak</string>
+    <string name="filters_exceptions_desc">Ezeken az oldalakon a sávszűrő nem blokkol.</string>
+    <string name="filters_exceptions_empty">Még nincs kivételes oldal.</string>
+    <string name="filters_cosmetics">Saját elemrejtések</string>
+    <string name="filters_cosmetics_empty">Még nincs saját elemrejtés. Nyomd hosszan az oldalon egy elemre, vagy használd a menü „Elem elrejtése” pontját.</string>
+    <string name="filters_generic_host">Minden oldal</string>
+    <string name="filters_toggle_failed">A szűrőlista állapotát nem sikerült módosítani.</string>
+    <string name="filters_load_failed">A szűrőlisták adatai nem olvashatók.</string>
+
+    <!-- Konyvjelzok -->
+    <string name="bookmarks_title">Könyvjelzők</string>
+    <string name="bookmarks_empty">Még nincs könyvjelző. Nyisd meg a menüt egy oldalon, és válaszd az „Oldal könyvjelzőzése” pontot.</string>
+    <string name="bookmarks_added">Könyvjelző elmentve.</string>
+    <string name="bookmarks_removed">Könyvjelző eltávolítva.</string>
+    <string name="bookmarks_failed">Ezt az oldalt nem lehet könyvjelzőzni.</string>
+
+    <!-- Letoltesek -->
+    <string name="downloads_title">Letöltések</string>
+    <string name="downloads_empty">Még nincs letöltés. A letöltött fájlok itt jelennek meg.</string>
+    <string name="downloads_info">%1$d letöltés</string>
+    <string name="downloads_in_progress">A letöltés még folyamatban van.</string>
+    <string name="downloads_open_failed">A letöltött fájl nem nyitható meg.</string>
+    <string name="downloads_status_pending">Várakozik</string>
+    <string name="downloads_status_running">Letöltés… %1$s / %2$s</string>
+    <string name="downloads_status_paused">Szüneteltetve</string>
+    <string name="downloads_status_failed">Sikertelen</string>
+    <string name="downloads_status_success">Kész · %1$s</string>
+    <string name="downloads_remove">Eltávolítás a listából</string>
+
+    <!-- Olvasomod -->
+    <string name="reader_title">Olvasómód</string>
+    <string name="reader_loading">Az oldal tartalmának betöltése…</string>
+    <string name="reader_failed">Az oldal tartalmát nem sikerült letölteni.</string>
+    <string name="reader_no_text">Ezen az oldalon nem található olvasható szöveg.</string>
+    <string name="reader_by">%1$s · %2$s</string>
+    <string name="reader_font_smaller">Kisebb betű</string>
+    <string name="reader_font_bigger">Nagyobb betű</string>
+
+    <!-- Uj menupontok -->
+    <string name="menu_new_private_tab">Új privát lap</string>
+    <string name="menu_bookmarks">Könyvjelzők</string>
+    <string name="menu_downloads">Letöltések</string>
+    <string name="menu_bookmark_add">Oldal könyvjelzőzése</string>
+    <string name="menu_bookmark_remove">Könyvjelző eltávolítása</string>
+    <string name="menu_site_exempt_on">Ne blokkoljon ezen az oldalon</string>
+    <string name="menu_site_exempt_off">Blokkolás újra ezen az oldalon</string>
+    <string name="menu_zapper">Elem elrejtése</string>
+    <string name="menu_reader">Olvasómód</string>
+    <string name="menu_desktop_on">Asztali nézet: be</string>
+    <string name="menu_desktop_off">Asztali nézet: ki</string>
+    <string name="menu_settings">Beállítások</string>
+    <string name="menu_filters">Szűrőlisták és kivételek</string>
+    <string name="menu_private_tab_close">Privát lap bezárása (sütik törlése)</string>
+
+    <!-- Zapper / privat -->
+    <string name="zapper_on">Koppints arra az elemre, amit el szeretnél rejteni. Mégse: a képernyő alján lévő sávra koppints.</string>
+    <string name="zapper_added">Az elem el lesz rejtve ezen az oldalon.</string>
+    <string name="zapper_failed">Az elemet nem sikerült elrejteni.</string>
+    <string name="tabs_private_badge">Privát</string>
+    <string name="private_purge_none">Nem járt le privát süti.</string>
+    <string name="site_exempt_added">Az oldal felkerült a kivételek közé: itt nem blokkol.</string>
+    <string name="site_exempt_removed">Az oldal lekerült a kivételek közül: itt újra blokkol.</string>
+</resources>

@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/source_bg"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:background="@color/source_bar"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp">
+
+        <ImageButton
+            android:id="@+id/btnSourceClose"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/close"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_back"
+            android:tint="@color/source_text" />
+
+        <TextView
+            android:id="@+id/sourceTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:text="@string/source_title"
+            android:textColor="@color/source_text"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <!-- Kijelolo mod: bekapcsolva az oldal-nezeten koppintva az elem a forrasban jelolodik ki -->
+        <ImageButton
+            android:id="@+id/btnSourcePick"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/source_pick"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_touch"
+            android:tint="@color/source_text" />
+
+        <!-- Kereses a forrasban: keresosav megnyitasa -->
+        <ImageButton
+            android:id="@+id/btnSourceFind"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/source_find"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_search"
+            android:tint="@color/source_text" />
+
+        <ImageButton
+            android:id="@+id/btnSourceCopy"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/source_copy"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_copy"
+            android:tint="@color/source_text" />
+    </LinearLayout>
+
+    <!-- Keresosav a forrasban: bevitel, talalatszam (i/n), elozo / kovetkezo / bezar -->
+    <LinearLayout
+        android:id="@+id/findBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/source_bar"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="10dp"
+        android:paddingEnd="2dp"
+        android:paddingBottom="6dp"
+        android:visibility="gone">
+
+        <EditText
+            android:id="@+id/findInput"
+            android:layout_width="0dp"
+            android:layout_height="38dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_find"
+            android:hint="@string/source_find_hint"
+            android:imeOptions="actionSearch"
+            android:importantForAutofill="no"
+            android:inputType="text"
+            android:maxLines="1"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:singleLine="true"
+            android:textColor="@color/source_text"
+            android:textColorHint="#6B7078"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/findCount"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:minWidth="48dp"
+            android:textColor="@color/source_text"
+            android:textSize="12sp" />
+
+        <ImageButton
+            android:id="@+id/findPrev"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/source_find_prev"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_up"
+            android:tint="@color/source_text" />
+
+        <ImageButton
+            android:id="@+id/findNext"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/source_find_next"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_down"
+            android:tint="@color/source_text" />
+
+        <ImageButton
+            android:id="@+id/findClose"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/close"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_close"
+            android:tint="@color/source_text" />
+    </LinearLayout>
+
+    <!-- Videolink-sav: az oldal <video> elemeihez tartozo linkek koppinthatol es masolhato formaban -->
+    <LinearLayout
+        android:id="@+id/videoBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/source_bar"
+        android:orientation="vertical"
+        android:paddingStart="10dp"
+        android:paddingEnd="4dp"
+        android:paddingTop="2dp"
+        android:paddingBottom="4dp"
+        android:visibility="gone" />
+
+    <!-- Osztott kepernyo: allitasban egymas alatt, fekvoben egymas mellett -->
+    <LinearLayout
+        android:id="@+id/split"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <WebView
+            android:id="@+id/pageWebView"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <View
+            android:id="@+id/divider"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/source_divider" />
+
+        <WebView
+            android:id="@+id/sourceWebView"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+    </LinearLayout>
+</LinearLayout>

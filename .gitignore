@@ -1,0 +1,9 @@
+/target/
+/android/build/
+/android/debug.keystore
+/dist/
+/artifacts/
+/uploads/
+*.idsig
+Thumbs.db
+.DS_Store
