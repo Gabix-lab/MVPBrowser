@@ -265,4 +265,15 @@
     <string name="update_install_settings">Beállítások</string>
     <string name="update_install_failed">A frissítés telepítése nem sikerült.</string>
     <string name="update_installed">Az MVP Browser frissítve.</string>
+
+    <!-- Kep- es videonezegeto -->
+    <string name="image_viewer_title">Képnézegető</string>
+    <string name="video_viewer_title">Videólejátszó</string>
+    <string name="viewer_loading">Betöltés…</string>
+    <string name="viewer_image_error">A kép nem nyitható meg.</string>
+    <string name="viewer_video_error">A videó nem játszható le.</string>
+    <string name="viewer_video_play">Lejátszás</string>
+    <string name="viewer_video_pause">Szünet</string>
+    <string name="viewer_video_rotate">Forgatás</string>
+    <string name="viewer_open_external">Megnyitás másik alkalmazásban</string>
 </resources>

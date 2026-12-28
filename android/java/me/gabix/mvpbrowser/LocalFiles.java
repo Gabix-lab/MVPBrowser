@@ -84,13 +84,93 @@ final class LocalFiles {
         return mime == null ? "" : mime;
     }
 
-    /** Meg tudja-e jeleniteni a WebView (HTML, szoveg, JSON/XML, kep, SVG). */
-    static boolean isRenderable(Context ctx, Uri uri) {
+    /** Alap MIME tipus (parameterek nelkul, kisbetuvel). */
+    static String baseMime(Context ctx, Uri uri) {
         String mime = mimeType(ctx, uri).toLowerCase(Locale.ROOT);
         int semi = mime.indexOf(';');
         if (semi >= 0) {
             mime = mime.substring(0, semi).trim();
         }
+        return mime;
+    }
+
+    /** Olyan kep, amit a sajat kepnezegeto jelenit meg (minden image/*, kiveve az SVG). */
+    static boolean isImage(Context ctx, Uri uri) {
+        if (uri == null) {
+            return false;
+        }
+        String mime = baseMime(ctx, uri);
+        if (mime.equals("image/svg+xml")) {
+            return false;
+        }
+        if (mime.startsWith("image/")) {
+            return true;
+        }
+        return isImageName(displayName(ctx, uri));
+    }
+
+    /** Kep-e a fajlnev kiterjesztese alapjan (folderlistazas a kepnezegetoben). */
+    static boolean isImageName(String name) {
+        if (name == null) {
+            return false;
+        }
+        String ext = extOf(name);
+        switch (ext) {
+            case "jpg":
+            case "jpeg":
+            case "jpe":
+            case "png":
+            case "gif":
+            case "webp":
+            case "bmp":
+            case "heic":
+            case "heif":
+            case "avif":
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    /** Videofajl-e (MP4 es egyeb, a VideoView/MediaPlayer altal altalaban tamogatott formatumok). */
+    static boolean isVideo(Context ctx, Uri uri) {
+        if (uri == null) {
+            return false;
+        }
+        if (baseMime(ctx, uri).startsWith("video/")) {
+            return true;
+        }
+        return isVideoName(displayName(ctx, uri));
+    }
+
+    /** Videofajl-e a fajlnev kiterjesztese alapjan. */
+    static boolean isVideoName(String name) {
+        if (name == null) {
+            return false;
+        }
+        String ext = extOf(name);
+        switch (ext) {
+            case "mp4":
+            case "m4v":
+            case "mov":
+            case "mkv":
+            case "webm":
+            case "3gp":
+            case "3g2":
+            case "ts":
+            case "m2ts":
+            case "avi":
+            case "flv":
+            case "wmv":
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    /** Meg tudja-e jeleniteni a WebView (HTML, szoveg, JSON/XML, kep, SVG). */
+    static boolean isRenderable(Context ctx, Uri uri) {
+        String mime = baseMime(ctx, uri);
         if (mime.isEmpty()) {
             return false;
         }

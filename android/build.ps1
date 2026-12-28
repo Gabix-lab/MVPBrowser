@@ -131,10 +131,14 @@ Write-Host "`n[5/7] d8 (classes.dex)..."
 $dexDir = Join-Path $build "dex"
 if (Test-Path $dexDir) { Remove-Item -Recurse -Force $dexDir }
 New-Item -ItemType Directory -Force $dexDir | Out-Null
-$classFiles = @(Get-ChildItem -Recurse -File -Filter "*.class" $classesDir | ForEach-Object { $_.FullName })
-Invoke-Checked (Join-Path $buildTools "d8.bat") (@(
-    "--release", "--min-api", "30", "--lib", $androidJar, "--output", $dexDir
-) + $classFiles)
+# A .class fajlokat elobb egy JAR-ba csomagoljuk: kulonben a sok belso osztaly
+# miatt a d8 parancssora tullepne a Windows parancssor-hossz korlatjat.
+$classesJar = Join-Path $build "classes.jar"
+if (Test-Path $classesJar) { Remove-Item -Force $classesJar }
+Invoke-Checked (Join-Path $javaHome "bin\jar.exe") @("cf", $classesJar, "-C", $classesDir, ".")
+Invoke-Checked (Join-Path $buildTools "d8.bat") @(
+    "--release", "--min-api", "30", "--lib", $androidJar, "--output", $dexDir, $classesJar
+)
 
 # 6) Csomagolas + igazitas + alairas
 Write-Host "`n[6/7] APK osszeallitasa, zipalign, alairas..."

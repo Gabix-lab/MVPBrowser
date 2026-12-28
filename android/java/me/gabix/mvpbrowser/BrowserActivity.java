@@ -2543,6 +2543,15 @@ public class BrowserActivity extends Activity {
             } catch (Exception ignored) {
             }
         }
+        // kep -> sajat kepnezegeto, video -> sajat videolejatszo (MP4 lejatszo)
+        if (LocalFiles.isVideo(this, uri)) {
+            openViewer(VideoActivity.class, uri, LocalFiles.mimeType(this, uri));
+            return;
+        }
+        if (LocalFiles.isImage(this, uri)) {
+            openViewer(ImageActivity.class, uri, LocalFiles.mimeType(this, uri));
+            return;
+        }
         if (LocalFiles.isRenderable(this, uri)) {
             String openUrl = uri.toString();
             if ("content".equals(scheme)) {
@@ -2634,6 +2643,19 @@ public class BrowserActivity extends Activity {
         } else if (openTab(url, true, false, false) == null) {
             // betelt a lapkeret: az aktiv lapban nyitjuk meg
             navigateTo(url);
+        }
+    }
+
+    /** Helyi kep vagy video megnyitasa a sajat nezegetoben (ImageActivity / VideoActivity). */
+    private void openViewer(Class<?> activityClass, Uri uri, String mime) {
+        try {
+            Intent i = new Intent(this, activityClass);
+            i.setAction(Intent.ACTION_VIEW);
+            i.setDataAndType(uri, TextUtils.isEmpty(mime) ? "*/*" : mime);
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(i);
+        } catch (Exception e) {
+            toast(getString(R.string.no_app_to_open));
         }
     }
 

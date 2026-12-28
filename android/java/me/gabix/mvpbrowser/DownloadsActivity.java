@@ -202,9 +202,11 @@ public class DownloadsActivity extends Activity {
             if (u == null) {
                 u = Uri.parse(r.uri);
             }
-            // a bongeszoben megjelenitheto fajl (HTML, szoveg, JSON/XML, kep, SVG):
-            // visszaadjuk a BrowserActivity-nek, ami uj lapon nyitja meg
-            if (LocalFiles.isContent(u) && LocalFiles.isRenderable(this, u)) {
+            // a bongeszoben megjelenitheto fajl (HTML, szoveg, JSON/XML, kep, SVG) vagy
+            // video: visszaadjuk a BrowserActivity-nek, ami uj lapon / a sajat
+            // kepnezegetoben vagy videolejatszoban nyitja meg
+            if (LocalFiles.isContent(u) && (LocalFiles.isRenderable(this, u)
+                    || LocalFiles.isImage(this, u) || LocalFiles.isVideo(this, u))) {
                 setResult(RESULT_OK, new Intent().setData(u));
                 finish();
                 return;
