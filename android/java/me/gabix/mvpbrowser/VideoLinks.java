@@ -247,7 +247,14 @@ final class VideoLinks {
             if (mime != null) {
                 request.setMimeType(mime);
             }
-            request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+            // kep/video: sajat ertesites (koppintasra a sajat lejatszoban/nezegetoben nyilik),
+            // egyeb fajl: a rendszer DownloadManager ertesitese
+            boolean media = DownloadReceiver.isMediaDownload(fileName, mime);
+            // media: a rendszer ertesitese csak letoltes kozben latszik (VISIBILITY_HIDDEN-et
+            // a MIUI DownloadManager nem fogad el), befejezeskor a sajatunk jelenik meg
+            request.setNotificationVisibility(media
+                    ? DownloadManager.Request.VISIBILITY_VISIBLE
+                    : DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
             request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName);
             DownloadManager dm = (DownloadManager) a.getSystemService(Context.DOWNLOAD_SERVICE);
             if (dm == null) {

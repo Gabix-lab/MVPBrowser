@@ -195,6 +195,16 @@ final class AppPrefs {
         }
     }
 
+    public static boolean hasDownload(Context ctx, long id) {
+        JSONArray ids = getDownloadIds(ctx);
+        for (int i = 0; i < ids.length(); i++) {
+            if (ids.optLong(i, -1) == id) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static void removeDownload(Context ctx, long id) {
         JSONArray old = getDownloadIds(ctx);
         JSONArray out = new JSONArray();

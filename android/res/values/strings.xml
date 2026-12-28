@@ -208,6 +208,11 @@
     <string name="downloads_status_failed">Sikertelen</string>
     <string name="downloads_status_success">Kész · %1$s</string>
     <string name="downloads_remove">Eltávolítás a listából</string>
+    <string name="dl_notif_channel">Letöltések</string>
+    <string name="dl_notif_channel_desc">A böngészőből indított kép- és videóletöltések értesítései</string>
+    <string name="dl_notif_open">Koppintson a megnyitáshoz</string>
+    <string name="dl_notif_done">A letöltés elkészült</string>
+    <string name="dl_notif_failed">A letöltés nem sikerült</string>
 
     <!-- Olvasomod -->
     <string name="reader_title">Olvasómód</string>

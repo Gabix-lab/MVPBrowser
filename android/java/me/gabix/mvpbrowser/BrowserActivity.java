@@ -7,7 +7,9 @@ import android.app.DownloadManager;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.BroadcastReceiver;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
@@ -317,6 +319,8 @@ public class BrowserActivity extends Activity {
     // automatikus frissites
     private boolean updateCheckRunning = false;
     private boolean updateDownloading = false;
+    // a bongeszobol inditott video/kep letoltes befejezeset figyelo dinamikus vevo
+    private BroadcastReceiver downloadCompleteReceiver;
     private volatile boolean updateCancelRequested = false;
     private AlertDialog updateProgressDialog;
     /** Letoltott, telepitesre varo APK (pl. amig a felhasznalo engedelyezi a telepitesi jogot). */
@@ -364,6 +368,8 @@ public class BrowserActivity extends Activity {
         appliedDark = AppPrefs.isForceDark(this);
 
         setContentView(R.layout.activity_main);
+
+        registerDownloadWatcher();
 
         webContainer = findViewById(R.id.webContainer);
         urlBar = findViewById(R.id.urlBar);
@@ -2406,7 +2412,14 @@ public class BrowserActivity extends Activity {
             if (mimetype != null) {
                 request.setMimeType(mimetype);
             }
-            request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+            // video es kep: sajat ertesites (koppintasra a sajat nezegetoben/lejatszoban nyilik),
+            // egyeb fajl: a rendszer DownloadManager ertesitese
+            boolean media = DownloadReceiver.isMediaDownload(fileName, mimetype);
+            // media: a rendszer ertesitese csak letoltes kozben latszik (VISIBILITY_HIDDEN-et
+            // a MIUI DownloadManager nem fogad el), befejezeskor a sajatunk jelenik meg
+            request.setNotificationVisibility(media
+                    ? DownloadManager.Request.VISIBILITY_VISIBLE
+                    : DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
             request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName);
             DownloadManager dm = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
             long downloadId = dm.enqueue(request);
@@ -3895,8 +3908,43 @@ public class BrowserActivity extends Activity {
         notifyTabAdapters();
     }
 
+    /**
+     * A letoltes befejezeset (DownloadManager.ACTION_DOWNLOAD_COMPLETE) figyelo vevo
+     * regisztralasa: manifest-bol ezt az implicit szorast Android 8+ nem adja at, ezert
+     * a bongeszo futasa alatt dinamikusan figyeljuk, es a befejezeskor sajat ertesitest
+     * jelenitunk meg (koppintasra a sajat lejatszoban / nezegetoben nyilik meg).
+     */
+    private void registerDownloadWatcher() {
+        if (downloadCompleteReceiver != null) {
+            return;
+        }
+        downloadCompleteReceiver = new DownloadReceiver();
+        try {
+            IntentFilter f = new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE);
+            if (android.os.Build.VERSION.SDK_INT >= 33) {
+                registerReceiver(downloadCompleteReceiver, f, Context.RECEIVER_NOT_EXPORTED);
+            } else {
+                registerReceiver(downloadCompleteReceiver, f);
+            }
+        } catch (Throwable ignored) {
+            downloadCompleteReceiver = null;
+        }
+    }
+
+    private void unregisterDownloadWatcher() {
+        if (downloadCompleteReceiver == null) {
+            return;
+        }
+        try {
+            unregisterReceiver(downloadCompleteReceiver);
+        } catch (Throwable ignored) {
+        }
+        downloadCompleteReceiver = null;
+    }
+
     @Override
     protected void onDestroy() {
+        unregisterDownloadWatcher();
         closePopupWindow();
         tabOverviewPending = false;
         updateCancelRequested = true;
