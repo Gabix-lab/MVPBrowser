@@ -108,9 +108,7 @@ Invoke-Checked (Join-Path $buildTools "aapt2.exe") @(
     "--java", $genDir,
     "--auto-add-overlay",
     "--min-sdk-version", "30",
-    "--target-sdk-version", "34",
-    "--version-code", "1",
-    "--version-name", "0.1.0"
+    "--target-sdk-version", "34"
 )
 
 # 4) Java forditasa
