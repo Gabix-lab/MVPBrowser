@@ -52,6 +52,7 @@
     <string name="source_find_prev">Előző találat</string>
     <string name="source_find_next">Következő találat</string>
     <string name="menu_about">Névjegy</string>
+    <string name="menu_check_update">Frissítés keresése</string>
 
     <!-- Kereses az oldalon -->
     <string name="menu_find">Keresés az oldalon</string>
@@ -137,7 +138,7 @@
     <string name="clear_data_help_text">A kijelölt adatok véglegesen törlődnek erről az eszközről.\n\n• Az előzmények törlése után a lista kiürül.\n• A cookie-k törlése kijelentkeztet a webhelyekről.\n• A gyorsítótár törlése után az oldalak lassabban tölthetnek be.\n• A nyitott lapok érintetlenek maradnak, őket semmi nem zárja be.\n\nAz időszak csak a böngészési előzményekre vonatkozik; a cookie-k és a gyorsítótár mindig teljesen törlődnek.\n\nA mentett jelszavak és az űrlapadatok kezelését ez a böngésző nem támogatja, ezért ilyen adatokat nem is tárol.</string>
 
     <string name="about_title">Névjegy</string>
-    <string name="about_text">MVP Browser %1$s\n\nA felület és a mag Rustban íródott (URL-feloldás, sávszűrő, előzmények), az oldalak megjelenítését az Android rendszer WebView-ja (Chromium) végzi.\n\nCsomag: me.gabix.mvpbrowser\nKezdőlap: Google\nKereső: Google\nSütik: engedélyezve (első és harmadik féltől is, a Google-bejelentkezéshez)\nGoogle-fiók: bejelentkezés a menüből\nBlokkolt kérések ebben a munkamenetben: %2$d</string>
+    <string name="about_text">MVP Browser %1$s (mag %2$s)\n\nA felület és a mag Rustban íródott (URL-feloldás, sávszűrő, előzmények), az oldalak megjelenítését az Android rendszer WebView-ja (Chromium) végzi.\n\nCsomag: me.gabix.mvpbrowser\nKezdőlap: Google\nKereső: Google\nSütik: engedélyezve (első és harmadik féltől is, a Google-bejelentkezéshez)\nGoogle-fiók: bejelentkezés a menüből\nBlokkolt kérések ebben a munkamenetben: %3$d</string>
     <string name="no_app_to_open">Nincs alkalmazás, ami meg tudná nyitni.</string>
     <string name="open_file_with">Fájl megnyitása ezzel</string>
     <string name="no_file_picker">Nincs fájlválasztó alkalmazás a készüléken.</string>
@@ -242,4 +243,26 @@
     <string name="private_purge_none">Nem járt le privát süti.</string>
     <string name="site_exempt_added">Az oldal felkerült a kivételek közé: itt nem blokkol.</string>
     <string name="site_exempt_removed">Az oldal lekerült a kivételek közül: itt újra blokkol.</string>
+
+    <!-- Automatikus frissites -->
+    <string name="settings_auto_update">Automatikus frissítés</string>
+    <string name="settings_auto_update_desc">Indításkor ellenőrzi a GitHubon a legújabb verziót, és felajánlja a letöltést és a telepítést. A telepítést a rendszer mindig jóváhagyást kér.</string>
+    <string name="update_title">Új verzió érhető el</string>
+    <string name="update_message">Jelenlegi verzió: %1$s\nÚj verzió: %2$s\n\n%3$s</string>
+    <string name="update_notes_empty">A kiadáshoz nem tartozik leírás.</string>
+    <string name="update_now">Frissítés</string>
+    <string name="update_later">Később</string>
+    <string name="update_checking">Frissítés keresése…</string>
+    <string name="update_check_latest">Naprakész vagy: a legfrissebb verzió a(z) %1$s.</string>
+    <string name="update_check_failed">Nem sikerült ellenőrizni a frissítést. Ellenőrizd az internetkapcsolatot.</string>
+    <string name="update_downloading">Frissítés letöltése… %1$d%%</string>
+    <string name="update_downloading_unknown">Frissítés letöltése…</string>
+    <string name="update_download_failed">A frissítés letöltése nem sikerült.</string>
+    <string name="update_download_corrupt">A letöltött frissítés sérült (ellenőrzőösszeg-hiba), ezért nem telepítjük.</string>
+    <string name="update_cancel">Mégse</string>
+    <string name="update_install_title">Telepítési engedély</string>
+    <string name="update_install_permission">Az automatikus frissítéshez engedélyezd az MVP Browser számára az alkalmazások telepítését a beállításokban, majd gyere vissza.</string>
+    <string name="update_install_settings">Beállítások</string>
+    <string name="update_install_failed">A frissítés telepítése nem sikerült.</string>
+    <string name="update_installed">Az MVP Browser frissítve.</string>
 </resources>

@@ -8,6 +8,7 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.Matrix;
@@ -74,6 +75,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.ByteArrayInputStream;
+import java.io.File;
 import java.text.DateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -168,6 +170,12 @@ public class BrowserActivity extends Activity {
     private static final int MENU_SETTINGS = 18;
     private static final int MENU_FILTERS = 19;
     private static final int MENU_OPEN_FILE = 20;
+    private static final int MENU_CHECK_UPDATE = 21;
+
+    /** Automatikus frissitesellenorzes: ennyi idon belul legfeljebb egyszer kerdezunk ra a GitHubon. */
+    private static final long UPDATE_AUTO_INTERVAL_MS = 6L * 60 * 60 * 1000;
+    /** A "Kesobb" gombbal elhalasztott verzio ennyi ideig nem kerdezodik ujra. */
+    private static final long UPDATE_SNOOZE_MS = 24L * 60 * 60 * 1000;
 
     /** Google-fiók bejelentkező oldala (a Google a beagyazott, "wv" WebView-okat elutasitja). */
     private static final String LOGIN_PAGE = "https://accounts.google.com/";
@@ -302,6 +310,14 @@ public class BrowserActivity extends Activity {
     private int tabCardHeightPx = 0;
     private final Handler uiHandler = new Handler(Looper.getMainLooper());
 
+    // automatikus frissites
+    private boolean updateCheckRunning = false;
+    private boolean updateDownloading = false;
+    private volatile boolean updateCancelRequested = false;
+    private AlertDialog updateProgressDialog;
+    /** Letoltott, telepitesre varo APK (pl. amig a felhasznalo engedelyezi a telepitesi jogot). */
+    private File pendingInstallApk;
+
     // kereses az oldalon
     private View findBar;
     private EditText findInput;
@@ -380,6 +396,9 @@ public class BrowserActivity extends Activity {
                 openTab(homePage, true, false, AppPrefs.isPrivateDefault(this));
             }
         }
+
+        // csendes frissitesellenorzes inditaskor (ha be van kapcsolva)
+        maybeAutoCheckUpdate();
     }
 
     /** Az aktiv lap hibaoldala latszik-e. */
@@ -2718,6 +2737,7 @@ public class BrowserActivity extends Activity {
         addMenuItem(ids, labels, MENU_SETTINGS, getString(R.string.menu_settings));
         addMenuItem(ids, labels, MENU_FILTERS, getString(R.string.menu_filters));
         addMenuItem(ids, labels, MENU_ABOUT, getString(R.string.menu_about));
+        addMenuItem(ids, labels, MENU_CHECK_UPDATE, getString(R.string.menu_check_update));
 
         String[] items = labels.toArray(new String[0]);
         AlertDialog dialog = new AlertDialog.Builder(this)
@@ -2806,6 +2826,9 @@ public class BrowserActivity extends Activity {
                 return;
             case MENU_ABOUT:
                 showAbout();
+                return;
+            case MENU_CHECK_UPDATE:
+                checkForUpdates(true);
                 return;
             default:
         }
@@ -3273,13 +3296,264 @@ public class BrowserActivity extends Activity {
     }
 
     private void showAbout() {
-        String text = getString(R.string.about_text, NativeCore.nativeVersion(), NativeCore.nativeBlockedCount());
+        String text = getString(R.string.about_text, UpdateChecker.currentVersion(this),
+                NativeCore.nativeVersion(), NativeCore.nativeBlockedCount());
         text += "\n" + NativeCore.nativeFilterInfo();
         new AlertDialog.Builder(this)
                 .setTitle(R.string.about_title)
                 .setMessage(text)
                 .setPositiveButton(R.string.close, null)
                 .show();
+    }
+
+    // ---------------------------------------------------------------- automatikus frissites
+
+    /** Inditaskori csendes frissitesellenorzes (ha be van kapcsolva es nem volt mostanaban). */
+    private void maybeAutoCheckUpdate() {
+        try {
+            if (!AppPrefs.isAutoUpdateEnabled(this)) {
+                return;
+            }
+            long now = System.currentTimeMillis();
+            long last = AppPrefs.getUpdateLastCheck(this);
+            if (last > 0 && now >= last && now - last < UPDATE_AUTO_INTERVAL_MS) {
+                return;
+            }
+            checkForUpdates(false);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /**
+     * Frissites ellenorzese a GitHubon. Kezi ellenorzesnel mindig jelez (toast),
+     * automatikusnal csak akkor, ha ujabb verzio van es nem halasztotta el a felhasznalo.
+     */
+    private void checkForUpdates(final boolean manual) {
+        if (updateCheckRunning || isFinishing() || isDestroyed()) {
+            return;
+        }
+        updateCheckRunning = true;
+        if (manual) {
+            toast(getString(R.string.update_checking));
+        }
+        new Thread(() -> {
+            UpdateChecker.Release rel = null;
+            boolean failed = false;
+            try {
+                rel = UpdateChecker.fetchLatest(BrowserActivity.this);
+            } catch (Throwable t) {
+                failed = true;
+            }
+            final UpdateChecker.Release frel = rel;
+            final boolean ffailed = failed;
+            runOnUiThread(() -> {
+                updateCheckRunning = false;
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                long now = System.currentTimeMillis();
+                if (!manual) {
+                    AppPrefs.setUpdateLastCheck(BrowserActivity.this, now);
+                }
+                String cur = UpdateChecker.currentVersion(BrowserActivity.this);
+                if (ffailed || frel == null) {
+                    if (manual) {
+                        toast(getString(R.string.update_check_failed));
+                    }
+                    return;
+                }
+                if (UpdateChecker.isNewer(frel, cur)) {
+                    if (!manual) {
+                        String skip = AppPrefs.getUpdateSkipTag(BrowserActivity.this);
+                        long st = AppPrefs.getUpdateSkipTime(BrowserActivity.this);
+                        if (frel.tag.equals(skip) && st > 0 && now >= st && now - st < UPDATE_SNOOZE_MS) {
+                            return;
+                        }
+                    }
+                    showUpdateDialog(frel, cur);
+                } else if (manual) {
+                    toast(getString(R.string.update_check_latest, cur));
+                }
+            });
+        }, "update-check").start();
+    }
+
+    /** "Uj verzio erheto el" ablak a kiadasi jegyzetekkel es a Frissites/Kesobb gombokkal. */
+    private void showUpdateDialog(final UpdateChecker.Release rel, String current) {
+        String notes = rel.body == null ? "" : rel.body.trim();
+        if (notes.length() > 4000) {
+            notes = notes.substring(0, 4000) + "…";
+        }
+        if (notes.isEmpty()) {
+            notes = getString(R.string.update_notes_empty);
+        }
+        String msg = getString(R.string.update_message, current, rel.version(), notes);
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.update_title)
+                .setMessage(msg)
+                .setPositiveButton(R.string.update_now, (dlg, w) -> startUpdateDownload(rel))
+                .setNegativeButton(R.string.update_later,
+                        (dlg, w) -> AppPrefs.setUpdateSkipped(BrowserActivity.this, rel.tag))
+                .setOnCancelListener(dlg -> AppPrefs.setUpdateSkipped(BrowserActivity.this, rel.tag))
+                .show();
+    }
+
+    /** Az uj APK letoltese (folyamatjelzovel), majd telepitese. */
+    private void startUpdateDownload(final UpdateChecker.Release rel) {
+        if (updateDownloading) {
+            return;
+        }
+        updateDownloading = true;
+        updateCancelRequested = false;
+        final File dest = new File(new File(getCacheDir(), "update"), "mvpbrowser.apk");
+
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        int pad = dp(20);
+        box.setPadding(pad, dp(12), pad, dp(4));
+        final TextView label = new TextView(this);
+        label.setText(getString(R.string.update_downloading, 0));
+        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        label.setTextColor(getColor(R.color.text_primary));
+        box.addView(label);
+        final ProgressBar bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        bar.setMax(100);
+        bar.setProgress(0);
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        blp.topMargin = dp(12);
+        box.addView(bar, blp);
+        final AlertDialog dlg = new AlertDialog.Builder(this)
+                .setTitle(R.string.update_title)
+                .setView(box)
+                .setNegativeButton(R.string.update_cancel, (d, w) -> updateCancelRequested = true)
+                .setOnCancelListener(d -> updateCancelRequested = true)
+                .create();
+        updateProgressDialog = dlg;
+        dlg.show();
+
+        new Thread(() -> {
+            boolean ok = true;
+            boolean corrupt = false;
+            boolean cancelled = false;
+            try {
+                UpdateChecker.download(BrowserActivity.this, rel, dest, new UpdateChecker.ProgressListener() {
+                    @Override
+                    public void onProgress(long done, long total, int percent) {
+                        if (isFinishing() || isDestroyed()) {
+                            return;
+                        }
+                        runOnUiThread(() -> {
+                            if (updateProgressDialog == null || !updateProgressDialog.isShowing()) {
+                                return;
+                            }
+                            if (percent >= 0) {
+                                bar.setProgress(percent);
+                                label.setText(getString(R.string.update_downloading, percent));
+                            } else {
+                                label.setText(getString(R.string.update_downloading_unknown));
+                            }
+                        });
+                    }
+
+                    @Override
+                    public boolean isCancelled() {
+                        return updateCancelRequested;
+                    }
+                });
+            } catch (UpdateChecker.IntegrityException e) {
+                ok = false;
+                corrupt = true;
+            } catch (Throwable t) {
+                ok = false;
+                cancelled = updateCancelRequested;
+            }
+            final boolean fok = ok;
+            final boolean fcorrupt = corrupt;
+            final boolean fcancelled = cancelled;
+            runOnUiThread(() -> {
+                updateDownloading = false;
+                if (updateProgressDialog != null) {
+                    try {
+                        updateProgressDialog.dismiss();
+                    } catch (Throwable ignored) {
+                    }
+                    updateProgressDialog = null;
+                }
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                if (!fok) {
+                    if (!fcancelled) {
+                        toast(getString(fcorrupt ? R.string.update_download_corrupt
+                                : R.string.update_download_failed));
+                    }
+                    return;
+                }
+                installUpdate(dest);
+            });
+        }, "update-download").start();
+    }
+
+    /** A letoltott APK telepitese; ha az appnak nincs telepitesi engedelye, a beallitasokba kuldunk. */
+    private void installUpdate(File apk) {
+        if (apk == null || !apk.exists()) {
+            toast(getString(R.string.update_download_failed));
+            return;
+        }
+        if (!canInstallPackages()) {
+            pendingInstallApk = apk;
+            new AlertDialog.Builder(this)
+                    .setTitle(R.string.update_install_title)
+                    .setMessage(R.string.update_install_permission)
+                    .setPositiveButton(R.string.update_install_settings, (d, w) -> openInstallPermissionSettings())
+                    .setNegativeButton(R.string.update_cancel, (d, w) -> pendingInstallApk = null)
+                    .show();
+            return;
+        }
+        startPackageInstall(apk);
+    }
+
+    private boolean canInstallPackages() {
+        try {
+            PackageManager pm = getPackageManager();
+            return pm.canRequestPackageInstalls();
+        } catch (Throwable t) {
+            return true;
+        }
+    }
+
+    private void openInstallPermissionSettings() {
+        try {
+            Intent i = new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    Uri.parse("package:" + getPackageName()));
+            startActivity(i);
+        } catch (Exception e) {
+            try {
+                startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES));
+            } catch (Exception ignored) {
+                toast(getString(R.string.update_install_failed));
+            }
+        }
+    }
+
+    /** A PackageInstaller session inditasa hatterszalban (a rendszer telepitoje ezutan joovahagyast ker). */
+    private void startPackageInstall(final File apk) {
+        pendingInstallApk = null;
+        new Thread(() -> {
+            boolean ok = true;
+            try {
+                UpdateChecker.install(BrowserActivity.this, apk);
+            } catch (Throwable t) {
+                ok = false;
+            }
+            final boolean fok = ok;
+            runOnUiThread(() -> {
+                if (!fok && !isFinishing() && !isDestroyed()) {
+                    toast(getString(R.string.update_install_failed));
+                }
+            });
+        }, "update-install").start();
     }
 
     // ---------------------------------------------------------------- elozmenyek
@@ -3377,6 +3651,10 @@ public class BrowserActivity extends Activity {
             active.view.onResume();
             active.paused = false;
         }
+        // a telepitesi engedely megadasa utan folytatjuk a korabban letoltott frissites telepiteset
+        if (pendingInstallApk != null && pendingInstallApk.exists() && canInstallPackages()) {
+            startPackageInstall(pendingInstallApk);
+        }
     }
 
     @Override
@@ -3405,6 +3683,14 @@ public class BrowserActivity extends Activity {
     protected void onDestroy() {
         closePopupWindow();
         tabOverviewPending = false;
+        updateCancelRequested = true;
+        if (updateProgressDialog != null) {
+            try {
+                updateProgressDialog.dismiss();
+            } catch (Throwable ignored) {
+            }
+            updateProgressDialog = null;
+        }
         uiHandler.removeCallbacksAndMessages(null);
         if (tabGrid != null) {
             tabGrid.setAdapter(null);

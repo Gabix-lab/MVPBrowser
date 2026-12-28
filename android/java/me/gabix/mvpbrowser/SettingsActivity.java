@@ -21,7 +21,7 @@ import android.widget.Toast;
 
 /**
  * Beallitasok kepernyo: kezdolap, kereso motor, savszuro, cookie-sav kezeles,
- * privat alap, asztali nezet, szovegmeret, sotet tema kenzseritese.
+ * privat alap, asztali nezet, szovegmeret, sotet tema kenzseritese, automatikus frissites.
  * A valtozasok azonnal mentodnek; a bongeszo a visszateres utan alkalmazza oket.
  */
 public class SettingsActivity extends Activity {
@@ -231,6 +231,17 @@ public class SettingsActivity extends Activity {
                 return;
             }
             AppPrefs.setForceDark(this, on);
+            changed = true;
+        });
+
+        // ---- Automatikus frissites ----
+        final Switch autoUpdate = addSwitchRow(getString(R.string.settings_auto_update),
+                getString(R.string.settings_auto_update_desc), AppPrefs.isAutoUpdateEnabled(this));
+        autoUpdate.setOnCheckedChangeListener((b, on) -> {
+            if (rendering) {
+                return;
+            }
+            AppPrefs.setAutoUpdateEnabled(this, on);
             changed = true;
         });
     }

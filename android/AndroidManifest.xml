@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="me.gabix.mvpbrowser"
-    android:versionCode="1"
-    android:versionName="0.1.0">
+    android:versionCode="2"
+    android:versionName="0.2.0">
 
     <uses-sdk
         android:minSdkVersion="30"
@@ -10,6 +10,8 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Automatikus frissites: a letoltott uj APK telepitese (a rendszer telepitoje joovahagyast ker) -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application
         android:allowBackup="true"
@@ -118,5 +120,10 @@
             android:exported="false"
             android:label="@string/source_title"
             android:windowSoftInputMode="adjustResize|stateHidden" />
+
+        <!-- A PackageInstaller session allapotjelzeseit fogadja (nem exportalt) -->
+        <receiver
+            android:name=".UpdateInstallReceiver"
+            android:exported="false" />
     </application>
 </manifest>

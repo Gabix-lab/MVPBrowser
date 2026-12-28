@@ -25,6 +25,10 @@ final class AppPrefs {
     private static final String K_FORCE_DARK = "force_dark";
     private static final String K_SESSION = "session_json";
     private static final String K_DOWNLOADS = "download_ids";
+    private static final String K_AUTO_UPDATE = "auto_update";
+    private static final String K_UPDATE_SKIP_TAG = "update_skip_tag";
+    private static final String K_UPDATE_SKIP_TIME = "update_skip_time";
+    private static final String K_UPDATE_LAST_CHECK = "update_last_check";
 
     /** Keresomotorok: megjeleno nev + URL-elotag. */
     public static final String[] SEARCH_NAMES = {
@@ -205,5 +209,43 @@ final class AppPrefs {
 
     public static void clearDownloads(Context ctx) {
         sp(ctx).edit().remove(K_DOWNLOADS).apply();
+    }
+
+    // ---- automatikus frissites ----
+
+    /** Inditaskor ellenorizze-e a GitHubon a legujabb verziot (alap: igen). */
+    public static boolean isAutoUpdateEnabled(Context ctx) {
+        return sp(ctx).getBoolean(K_AUTO_UPDATE, true);
+    }
+
+    public static void setAutoUpdateEnabled(Context ctx, boolean v) {
+        sp(ctx).edit().putBoolean(K_AUTO_UPDATE, v).apply();
+    }
+
+    /** A "Kesobb" gombbal elhalasztott verzio tagje (pl. "v0.2.0") es ideje. */
+    public static String getUpdateSkipTag(Context ctx) {
+        return sp(ctx).getString(K_UPDATE_SKIP_TAG, "");
+    }
+
+    public static long getUpdateSkipTime(Context ctx) {
+        return sp(ctx).getLong(K_UPDATE_SKIP_TIME, 0L);
+    }
+
+    public static void setUpdateSkipped(Context ctx, String tag) {
+        sp(ctx).edit().putString(K_UPDATE_SKIP_TAG, tag == null ? "" : tag)
+                .putLong(K_UPDATE_SKIP_TIME, System.currentTimeMillis()).apply();
+    }
+
+    public static void clearUpdateSkipped(Context ctx) {
+        sp(ctx).edit().remove(K_UPDATE_SKIP_TAG).remove(K_UPDATE_SKIP_TIME).apply();
+    }
+
+    /** Az utolso automatikus frissitesellenorzes ideje (ezenyorzes). */
+    public static long getUpdateLastCheck(Context ctx) {
+        return sp(ctx).getLong(K_UPDATE_LAST_CHECK, 0L);
+    }
+
+    public static void setUpdateLastCheck(Context ctx, long time) {
+        sp(ctx).edit().putLong(K_UPDATE_LAST_CHECK, time).apply();
     }
 }
