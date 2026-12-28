@@ -1093,31 +1093,17 @@ public class BrowserActivity extends Activity {
         });
     }
 
-    /** Egy lap bezarasa. Az utolso lap bezarasa helyett az kezdolapra all vissza. */
+    /**
+     * Egy lap bezarasa. Az utolso nyitott lap x-e is valodi bezarast jelent: a lap
+     * (WebView) megszunik, a lapvalaszto bezarodik, es helyette friss kezdolap nyilik
+     * (nem a meglevo lap toltodik ujra, igy a gomb nem tunik semmittevesnek).
+     */
     private void closeTab(Tab tab) {
         if (tab == null || !tabs.contains(tab) || tab.view == null) {
             return;
         }
         if (tabs.size() <= 1) {
-            // nem maradna lap: ugyanaz a lap tovabb el, csak friss kezdolappal
-            tab.errorPageShowing = false;
-            tab.failedUrl = null;
-            tab.pendingSource = false;
-            tab.videoBarDismissedUrl = null;
-            tab.title = "";
-            // a privat lap bezarasa = friss, nem privat kezdolap (a privat sutik torlodnek)
-            boolean wasPrivate = tab.privateTab;
-            tab.privateTab = AppPrefs.isPrivateDefault(this);
-            if (wasPrivate && !tab.privateTab) {
-                purgePrivateCookiesIfUnused();
-            } else if (tab.privateTab && privateCookieSnapshot == null) {
-                privateCookieSnapshot = PrivateCookies.snapshot();
-            }
-            navigateTo(homePage);
-            progress.setVisibility(View.INVISIBLE);
-            refreshVideoBarForActive();
-            updateTabCount();
-            refreshTabOverviewIfVisible();
+            closeLastTabAndOpenHome(tab);
             return;
         }
         int idx = tabs.indexOf(tab);
@@ -1147,6 +1133,40 @@ public class BrowserActivity extends Activity {
         } catch (Exception ignored) {
         }
         purgePrivateCookiesIfUnused();
+        updateTabCount();
+        refreshTabOverviewIfVisible();
+    }
+
+    /** Az utolso lap bezarasa: a lap megszunik, a lapvalaszto zarul, es friss kezdolap nyilik. */
+    private void closeLastTabAndOpenHome(Tab tab) {
+        hideTabOverview();
+        if (findBar != null && findBar.getVisibility() == View.VISIBLE) {
+            closePageFind();
+        }
+        // a bezart lap WebView-janak felszabaditasa
+        tabs.remove(tab);
+        tab.thumb = null;
+        tab.favicon = null;
+        WebView v = tab.view;
+        tab.view = null;
+        active = null;
+        webView = null;
+        if (v != null) {
+            try {
+                v.stopLoading();
+                v.setWebChromeClient(null);
+                v.setWebViewClient(new WebViewClient());
+                v.setDownloadListener(null);
+                webContainer.removeView(v);
+                v.destroy();
+            } catch (Exception ignored) {
+            }
+        }
+        // a privat sutik torlese a friss kezdolap nyitasa elott
+        purgePrivateCookiesIfUnused();
+        lastBackPress = 0L;
+        openTab(homePage, true, false);
+        progress.setVisibility(View.INVISIBLE);
         updateTabCount();
         refreshTabOverviewIfVisible();
     }
