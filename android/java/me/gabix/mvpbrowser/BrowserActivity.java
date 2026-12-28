@@ -11,6 +11,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
+import android.graphics.Color;
 import android.graphics.Matrix;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
@@ -76,6 +77,9 @@ import org.json.JSONObject;
 
 import java.io.ByteArrayInputStream;
 import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.text.DateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -481,6 +485,15 @@ public class BrowserActivity extends Activity {
         }
     }
 
+    /**
+     * A WebView alap hattere. Sotet tema kikenyszeritese nelkul mindig vilagos, kulonben
+     * a sajat hatter nelkuli oldalak (pl. stilus nelkuli helyi HTML) fekete szoveggel
+     * sötet alapon jelennenek meg, olvashatatlanul.
+     */
+    private void applyWebBackground(WebView v, boolean forceDark) {
+        v.setBackgroundColor(forceDark ? getColor(R.color.window_bg) : Color.WHITE);
+    }
+
     /** Az AppPrefs-bol szarmazo beallitasok alkalmazasa a meglevo lapokra (Beallitasok utan). */
     private void applySettingsNow(boolean allowReload) {
         homePage = AppPrefs.getHomepage(this);
@@ -501,6 +514,7 @@ public class BrowserActivity extends Activity {
                 s.setUserAgentString(ua);
                 s.setTextZoom(zoom);
                 applyForceDark(s, dark);
+                applyWebBackground(t.view, dark);
             } catch (Throwable ignored) {
             }
         }
@@ -510,6 +524,7 @@ public class BrowserActivity extends Activity {
                 s.setUserAgentString(ua);
                 s.setTextZoom(zoom);
                 applyForceDark(s, dark);
+                applyWebBackground(popupWebView, dark);
             } catch (Throwable ignored) {
             }
         }
@@ -1003,7 +1018,7 @@ public class BrowserActivity extends Activity {
         WebView v = new WebView(this);
         applyWebSettings(v.getSettings());
         CookieManager.getInstance().setAcceptThirdPartyCookies(v, true);
-        v.setBackgroundColor(getColor(R.color.window_bg));
+        applyWebBackground(v, AppPrefs.isForceDark(this));
         v.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
         v.setWebViewClient(new BrowserClient());
         v.setWebChromeClient(new BrowserChrome());
@@ -2158,7 +2173,7 @@ public class BrowserActivity extends Activity {
         final WebView popup = new WebView(this);
         applyWebSettings(popup.getSettings());
         CookieManager.getInstance().setAcceptThirdPartyCookies(popup, true);
-        popup.setBackgroundColor(getColor(R.color.window_bg));
+        applyWebBackground(popup, AppPrefs.isForceDark(this));
         popup.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
 
         // fejlec: cim + bezaras gomb
@@ -2381,7 +2396,7 @@ public class BrowserActivity extends Activity {
     private void startDownload(String url, String userAgent, String contentDisposition,
                                String mimetype, long contentLength) {
         try {
-            String fileName = URLUtil.guessFileName(url, contentDisposition, mimetype);
+            String fileName = downloadFileName(url, contentDisposition, mimetype);
             DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
             request.addRequestHeader("User-Agent", userAgent);
             String cookie = CookieManager.getInstance().getCookie(url);
@@ -2401,6 +2416,98 @@ public class BrowserActivity extends Activity {
         } catch (Exception e) {
             toast(getString(R.string.download_failed));
         }
+    }
+
+    /**
+     * Letoltesi fajlnev. A rendszer guessFileName-je application/octet-stream tipusnal
+     * (pl. GitHub-kiadasoknal) .bin nevet ad akkor is, ha a szerver vagy az URL kiterjeszteses
+     * fajlnevet ad; ilyenkor a Content-Dispositionbol (idezozjel nelkul is) vagy az URL-bol
+     * vesszuk a nevet, hogy a letoltott .apk/.png stb. a helyes kiterjesztessel mentodjon.
+     */
+    private static String downloadFileName(String url, String contentDisposition, String mimetype) {
+        String name = URLUtil.guessFileName(url, contentDisposition, mimetype);
+        if (name.toLowerCase(Locale.US).endsWith(".bin")) {
+            String fromCd = fileNameFromContentDisposition(contentDisposition);
+            if (fromCd != null) {
+                return fromCd;
+            }
+            String fromUrl = fileNameFromUrl(url);
+            if (fromUrl != null) {
+                return fromUrl;
+            }
+        }
+        return name;
+    }
+
+    /** Fajlnev a Content-Disposition fejlecbol (a "filename=..." idezojel nelkuli alakjat is kezeli). */
+    private static String fileNameFromContentDisposition(String cd) {
+        if (cd == null) {
+            return null;
+        }
+        try {
+            int idx = cd.toLowerCase(Locale.US).indexOf("filename=");
+            if (idx < 0) {
+                return null;
+            }
+            String rest = cd.substring(idx + 9).trim();
+            String raw;
+            if (rest.startsWith("\"")) {
+                int end = rest.indexOf('"', 1);
+                raw = end > 1 ? rest.substring(1, end) : null;
+            } else {
+                int end = rest.indexOf(';');
+                raw = (end >= 0 ? rest.substring(0, end) : rest).trim();
+            }
+            return raw == null ? null : sanitizeFileName(Uri.decode(raw));
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    /** Az URL utolso szegmense, ha ertelmes kiterjesztese van, kulonben null. */
+    private static String fileNameFromUrl(String url) {
+        try {
+            String last = Uri.parse(url).getLastPathSegment();
+            return last == null ? null : sanitizeFileName(Uri.decode(last));
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    /** Biztonsagos fajlnev: utvonal-elvalasztok es tiltott karakterek nelkul, 1-8 betus/szamos kiterjesztessel. */
+    private static String sanitizeFileName(String raw) {
+        if (raw == null) {
+            return null;
+        }
+        String decoded = raw.trim();
+        StringBuilder sb = new StringBuilder(decoded.length());
+        for (int i = 0; i < decoded.length(); i++) {
+            char c = decoded.charAt(i);
+            if (c < 32 || c == 127 || c == '/' || c == '\\' || c == ':' || c == '*'
+                    || c == '?' || c == '"' || c == '<' || c == '>' || c == '|') {
+                continue;
+            }
+            sb.append(c);
+        }
+        String clean = sb.toString();
+        int dot = clean.lastIndexOf('.');
+        if (dot <= 0 || dot == clean.length() - 1) {
+            return null;
+        }
+        String ext = clean.substring(dot + 1);
+        if (ext.length() > 8) {
+            return null;
+        }
+        for (int i = 0; i < ext.length(); i++) {
+            if (!Character.isLetterOrDigit(ext.charAt(i))) {
+                return null;
+            }
+        }
+        String base = clean.substring(0, dot);
+        if (base.length() > 100) {
+            base = base.substring(0, 100);
+        }
+        return base + "." + ext;
     }
 
     // ---------------------------------------------------------------- helyi fajlok
@@ -2437,9 +2544,76 @@ public class BrowserActivity extends Activity {
             }
         }
         if (LocalFiles.isRenderable(this, uri)) {
-            openLocalTab(uri.toString());
+            String openUrl = uri.toString();
+            if ("content".equals(scheme)) {
+                // a WebView a content:// fajl alerőforrásait (pl. a kepnezet <img>-jet) nem
+                // tudja betolteni; ezert gyorsitotarba masoljuk es file:// cimkent nyitjuk meg
+                String cached = cacheLocalContent(uri);
+                if (cached != null) {
+                    openUrl = cached;
+                }
+            }
+            openLocalTab(openUrl);
         } else {
             openLocalExternally(uri);
+        }
+    }
+
+    /**
+     * content:// fajl atmasolasa az app gyorsitotaraba (cache/local/<hash>/<nev>), hogy a
+     * WebView file:// uton biztosan meg tudja jeleniteni. Hiba vagy 64 MB feletti meret
+     * eseten null (ilyenkor marad az eredeti content:// URL).
+     */
+    private String cacheLocalContent(Uri uri) {
+        File out = null;
+        try {
+            String name = LocalFiles.displayName(this, uri);
+            if (name == null) {
+                name = "";
+            }
+            name = name.replace('/', '_').replace('\\', '_').trim();
+            if (name.isEmpty() || name.equals(".") || name.equals("..")) {
+                name = "file";
+            }
+            if (name.length() > 100) {
+                int dot = name.lastIndexOf('.');
+                if (dot > 0 && name.length() - dot <= 12) {
+                    name = name.substring(0, 100 - (name.length() - dot)) + name.substring(dot);
+                } else {
+                    name = name.substring(0, 100);
+                }
+            }
+            File dir = new File(new File(getCacheDir(), "local"),
+                    Integer.toHexString(uri.toString().hashCode()));
+            if (!dir.exists() && !dir.mkdirs()) {
+                return null;
+            }
+            out = new File(dir, name);
+            InputStream in = getContentResolver().openInputStream(uri);
+            if (in == null) {
+                return null;
+            }
+            try (InputStream src = in; OutputStream dst = new FileOutputStream(out)) {
+                byte[] buf = new byte[16 * 1024];
+                long total = 0;
+                int n;
+                while ((n = src.read(buf)) > 0) {
+                    total += n;
+                    if (total > 64L * 1024 * 1024) {
+                        throw new IllegalStateException("too large");
+                    }
+                    dst.write(buf, 0, n);
+                }
+            }
+            return Uri.fromFile(out).toString();
+        } catch (Throwable ignored) {
+            if (out != null) {
+                try {
+                    out.delete();
+                } catch (Throwable ignored2) {
+                }
+            }
+            return null;
         }
     }
 
