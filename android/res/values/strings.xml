@@ -208,6 +208,9 @@
     <string name="downloads_status_failed">Sikertelen</string>
     <string name="downloads_status_success">Kész · %1$s</string>
     <string name="downloads_remove">Törlés az eszközről</string>
+    <string name="downloads_menu_more">További lehetőségek</string>
+    <string name="downloads_menu_remove_entry">Bejegyzés törlése</string>
+    <string name="downloads_entry_removed">Bejegyzés törölve</string>
     <string name="downloads_delete_title">Törlés az eszközről</string>
     <string name="downloads_delete_message">%1$s\n\nTörlöd a fájlt az eszközről? Ez a művelet nem visszavonható.</string>
     <string name="downloads_deleted">Fájl törölve az eszközről</string>

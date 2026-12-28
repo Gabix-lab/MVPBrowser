@@ -20,6 +20,7 @@ import android.widget.BaseAdapter;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.ListView;
+import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -37,7 +38,8 @@ import java.util.Map;
  * az AppPrefs-ban) allapota. Keszen levo letoltesre koppintva a bongeszoben
  * megjelenitheto fajl (HTML, szoveg, JSON/XML, kep, SVG) a BrowserActivity-ben uj
  * lapon nyilik meg, az egyeb fajlt az ACTION_VIEW a rendszer megfelelo alkalmazasaban
- * nyitja meg; az x gomb megerosites utan torli a letoltest es a fajlt is az eszkozrol
+ * nyitja meg; a harom pont menu: "Bejegyzes torlese" csak a listabol veszi ki,
+ * "Torles az eszkozrol" megerosites utan a fajlt is torli az eszkozrol
  * (a meg futo letoltest megszakitja).
  */
 public class DownloadsActivity extends Activity {
@@ -311,6 +313,34 @@ public class DownloadsActivity extends Activity {
         }
     }
 
+    /** Harom pontos menu: csak a bejegyzes torlese, vagy torles az eszkozrol is. */
+    private void showRowMenu(Row r, View anchor) {
+        PopupMenu popup = new PopupMenu(this, anchor);
+        popup.getMenu().add(0, 1, 0, R.string.downloads_menu_remove_entry);
+        popup.getMenu().add(0, 2, 1, R.string.downloads_remove);
+        popup.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == 1) {
+                removeEntry(r);
+                return true;
+            }
+            if (item.getItemId() == 2) {
+                confirmRemove(r);
+                return true;
+            }
+            return false;
+        });
+        popup.show();
+    }
+
+    /** Csak a bejegyzest veszi ki a listabol; a letoltott fajl a telefonon marad. */
+    private void removeEntry(Row r) {
+        AppPrefs.removeDownload(this, r.id);
+        samples.remove(r.id);
+        speeds.remove(r.id);
+        load();
+        Toast.makeText(this, R.string.downloads_entry_removed, Toast.LENGTH_SHORT).show();
+    }
+
     /** Megerosito kerdes utan torli a letoltest es a letoltott fajlt az eszkozrol. */
     private void confirmRemove(Row r) {
         String name = TextUtils.isEmpty(r.title) ? "?" : r.title;
@@ -408,8 +438,9 @@ public class DownloadsActivity extends Activity {
             ImageButton del = row.findViewById(R.id.historyRowDelete);
             del.setFocusable(false);
             del.setFocusableInTouchMode(false);
-            del.setContentDescription(getString(R.string.downloads_remove));
-            del.setOnClickListener(v -> confirmRemove(r));
+            del.setImageResource(R.drawable.ic_more_vert);
+            del.setContentDescription(getString(R.string.downloads_menu_more));
+            del.setOnClickListener(v -> showRowMenu(r, del));
             row.setOnClickListener(v -> open(r));
             return row;
         }
