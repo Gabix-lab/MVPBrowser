@@ -114,19 +114,6 @@
         android:paddingBottom="4dp"
         android:visibility="gone" />
 
-    <!-- Letoltes-csik: letoltes inditasakor rovid idore megjelenik, koppintasra a Letoltesek -->
-    <LinearLayout
-        android:id="@+id/downloadBar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/toolbar_bg"
-        android:orientation="vertical"
-        android:paddingStart="2dp"
-        android:paddingEnd="4dp"
-        android:paddingTop="2dp"
-        android:paddingBottom="2dp"
-        android:visibility="gone" />
-
     <!-- Kereses az oldalon: bevitel, talalatszam (i/n), elozo / kovetkezo / bezar -->
     <LinearLayout
         android:id="@+id/findBar"
@@ -392,5 +379,20 @@
             android:tint="@color/on_accent" />
     </FrameLayout>
 </LinearLayout>
+
+    <!-- Lebego letoltes-csik: a kepernyo aljan, lekerekitve, a tartalom felett -->
+    <LinearLayout
+        android:id="@+id/downloadBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:layout_marginStart="8dp"
+        android:layout_marginEnd="8dp"
+        android:layout_marginBottom="8dp"
+        android:background="@drawable/bg_download_card"
+        android:clipToOutline="true"
+        android:elevation="8dp"
+        android:orientation="vertical"
+        android:visibility="gone" />
 
 </FrameLayout>

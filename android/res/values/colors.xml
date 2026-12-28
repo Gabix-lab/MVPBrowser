@@ -26,4 +26,9 @@
     <color name="source_text">#E8EAED</color>
     <color name="source_divider">#3C4043</color>
     <color name="source_pick_active">#8AB4F8</color>
+    <!-- Lebego letoltes-csik -->
+    <color name="download_card_bg">#F22B2B2D</color>
+    <color name="download_card_text">#FFFFFFFF</color>
+    <color name="download_card_sub">#B3FFFFFF</color>
+    <color name="download_card_action">#8AB4F8</color>
 </resources>

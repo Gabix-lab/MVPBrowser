@@ -269,11 +269,7 @@ final class VideoLinks {
                 bar = a.findViewById(R.id.downloadBar);
             } catch (Exception ignored) {
             }
-            boolean source = a instanceof SourceActivity;
-            DownloadBar.show(a, bar, fileName,
-                    a.getColor(source ? R.color.source_pick_active : R.color.accent),
-                    a.getColor(source ? R.color.source_text : R.color.text_secondary),
-                    source ? R.drawable.bg_link_pill : R.drawable.bg_url, host);
+            DownloadBar.show(a, bar, fileName, host);
         } catch (Exception e) {
             Toast.makeText(a, R.string.download_failed, Toast.LENGTH_SHORT).show();
         }

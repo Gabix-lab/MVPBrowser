@@ -2428,9 +2428,7 @@ public class BrowserActivity extends Activity implements DownloadBar.Host {
             long downloadId = dm.enqueue(request);
             // a letoltes ID-jet elmentjuk, hogy a Letoltesek kepernyon listazhassuk
             AppPrefs.addDownload(this, downloadId);
-            DownloadBar.show(this, downloadBar, fileName,
-                    getColor(R.color.accent), getColor(R.color.text_secondary),
-                    R.drawable.bg_url, this);
+            DownloadBar.show(this, downloadBar, fileName, this);
         } catch (Exception e) {
             toast(getString(R.string.download_failed));
         }

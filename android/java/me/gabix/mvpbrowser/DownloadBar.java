@@ -13,10 +13,10 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /**
- * Lebego "letoltes elindult" csik a kepernyo tetejen. Letoltes inditasakor
- * rovid idore megjelenik a fajl nevevel, koppintasra (vagy a "Reszletek"
- * gombra) a Letoltesek kepernyot nyitja meg, az x elrejti; 8 masodperc utan
- * magatol is eltunik.
+ * Lebego, lekerekitett letoltes-csik a kepernyo aljan. Letoltes inditasakor
+ * rovid idore megjelenik a fajl nevevel ("Letoltes elkezdodott"), koppintasra
+ * (vagy a "Reszletek" gombra) a Letoltesek kepernyot nyitja meg; 8 masodperc
+ * utan magatol eltunik.
  */
 final class DownloadBar {
 
@@ -30,8 +30,7 @@ final class DownloadBar {
     private DownloadBar() {
     }
 
-    static void show(final Activity a, final LinearLayout bar, String fileName,
-                     int titleColor, int subColor, int pillBgRes, final Host host) {
+    static void show(final Activity a, final LinearLayout bar, String fileName, final Host host) {
         if (a == null || bar == null) {
             return;
         }
@@ -52,10 +51,14 @@ final class DownloadBar {
             }
         };
 
+        int textColor = a.getColor(R.color.download_card_text);
+        int subColor = a.getColor(R.color.download_card_sub);
+        int actionColor = a.getColor(R.color.download_card_action);
+
         LinearLayout row = new LinearLayout(a);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(dp(a, 8), dp(a, 6), dp(a, 2), dp(a, 6));
+        row.setPadding(dp(a, 16), dp(a, 10), dp(a, 8), dp(a, 10));
         TypedValue tv = new TypedValue();
         if (a.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, tv, true)) {
             row.setBackgroundResource(tv.resourceId);
@@ -65,20 +68,21 @@ final class DownloadBar {
 
         ImageView icon = new ImageView(a);
         icon.setImageResource(R.drawable.ic_download);
-        icon.setImageTintList(ColorStateList.valueOf(titleColor));
-        row.addView(icon, new LinearLayout.LayoutParams(dp(a, 20), dp(a, 20)));
+        icon.setImageTintList(ColorStateList.valueOf(actionColor));
+        icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        row.addView(icon, new LinearLayout.LayoutParams(dp(a, 22), dp(a, 22)));
 
         LinearLayout texts = new LinearLayout(a);
         texts.setOrientation(LinearLayout.VERTICAL);
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-        tlp.setMarginStart(dp(a, 10));
-        tlp.setMarginEnd(dp(a, 6));
+        tlp.setMarginStart(dp(a, 14));
+        tlp.setMarginEnd(dp(a, 8));
 
         TextView title = new TextView(a);
         title.setText(R.string.download_bar_title);
-        title.setTextColor(titleColor);
-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        title.setTextColor(textColor);
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         title.setTypeface(null, Typeface.BOLD);
         title.setSingleLine(true);
         texts.addView(title);
@@ -94,32 +98,16 @@ final class DownloadBar {
 
         TextView details = new TextView(a);
         details.setText(R.string.download_bar_details);
-        details.setTextColor(titleColor);
-        details.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        details.setTextColor(actionColor);
+        details.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        details.setTypeface(null, Typeface.BOLD);
         details.setSingleLine(true);
         details.setGravity(Gravity.CENTER);
-        details.setBackgroundResource(pillBgRes);
-        details.setPadding(dp(a, 12), dp(a, 6), dp(a, 12), dp(a, 6));
-        details.setMinHeight(dp(a, 36));
+        details.setPadding(dp(a, 12), dp(a, 8), dp(a, 12), dp(a, 8));
+        details.setMinHeight(dp(a, 40));
         details.setContentDescription(a.getString(R.string.download_bar_open_cd, name));
         details.setOnClickListener(open);
         row.addView(details, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-
-        TextView close = new TextView(a);
-        close.setText("\u00d7");
-        close.setTextColor(subColor);
-        close.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
-        close.setGravity(Gravity.CENTER);
-        close.setMinWidth(dp(a, 40));
-        close.setMinHeight(dp(a, 40));
-        close.setContentDescription(a.getString(R.string.download_bar_close));
-        TypedValue ctv = new TypedValue();
-        if (a.getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, ctv, true)) {
-            close.setBackgroundResource(ctv.resourceId);
-        }
-        close.setOnClickListener(v -> hide(bar));
-        row.addView(close, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
         bar.addView(row, new LinearLayout.LayoutParams(
