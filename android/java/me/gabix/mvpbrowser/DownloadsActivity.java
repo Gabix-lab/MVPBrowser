@@ -1,6 +1,7 @@
 package me.gabix.mvpbrowser;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.DownloadManager;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
@@ -24,6 +25,7 @@ import android.widget.Toast;
 
 import org.json.JSONArray;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -35,8 +37,8 @@ import java.util.Map;
  * az AppPrefs-ban) allapota. Keszen levo letoltesre koppintva a bongeszoben
  * megjelenitheto fajl (HTML, szoveg, JSON/XML, kep, SVG) a BrowserActivity-ben uj
  * lapon nyilik meg, az egyeb fajlt az ACTION_VIEW a rendszer megfelelo alkalmazasaban
- * nyitja meg; az x gomb a meg futo letoltest megszakitja,
- * a kesz letoltest csak a listabol rejti el (a fajl a Letoltesek mappaban marad).
+ * nyitja meg; az x gomb megerosites utan torli a letoltest es a fajlt is az eszkozrol
+ * (a meg futo letoltest megszakitja).
  */
 public class DownloadsActivity extends Activity {
 
@@ -309,12 +311,54 @@ public class DownloadsActivity extends Activity {
         }
     }
 
+    /** Megerosito kerdes utan torli a letoltest es a letoltott fajlt az eszkozrol. */
+    private void confirmRemove(Row r) {
+        String name = TextUtils.isEmpty(r.title) ? "?" : r.title;
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.downloads_delete_title)
+                .setMessage(getString(R.string.downloads_delete_message, name))
+                .setPositiveButton(R.string.clear, (d, w) -> remove(r))
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
     private void remove(Row r) {
-        if (r.status == DownloadManager.STATUS_PENDING || r.status == DownloadManager.STATUS_RUNNING
-                || r.status == DownloadManager.STATUS_PAUSED) {
-            try {
-                DownloadManager dm = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+        // a DownloadManager a sajat letolteseinel a bejegyzessel egyutt a fajlt is torli;
+        // futo letoltesnel ez egyben a megszakitast is jelenti
+        Uri contentUri = null;
+        try {
+            DownloadManager dm = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+            if (dm != null) {
+                if (r.status == DownloadManager.STATUS_SUCCESSFUL) {
+                    try {
+                        contentUri = dm.getUriForDownloadedFile(r.id);
+                    } catch (Exception ignored) {
+                    }
+                }
                 dm.remove(r.id);
+            }
+        } catch (Exception ignored) {
+        }
+        // ha a fajl megis a helyen maradt (pl. nem a DownloadManager altal lett letoltve),
+        // kozvetlenul is megprobaljuk torolni
+        boolean stillThere = false;
+        File file = null;
+        if (r.uri != null && r.uri.startsWith("file:")) {
+            try {
+                String path = Uri.parse(r.uri).getPath();
+                if (path != null) {
+                    file = new File(path);
+                    if (file.exists() && !file.delete()) {
+                        stillThere = file.exists();
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        if (stillThere && contentUri != null) {
+            try {
+                getContentResolver().delete(contentUri, null, null);
+                stillThere = file != null && file.exists();
             } catch (Exception ignored) {
             }
         }
@@ -322,6 +366,8 @@ public class DownloadsActivity extends Activity {
         samples.remove(r.id);
         speeds.remove(r.id);
         load();
+        Toast.makeText(this, stillThere ? R.string.downloads_delete_failed : R.string.downloads_deleted,
+                Toast.LENGTH_SHORT).show();
     }
 
     private class DownloadsAdapter extends BaseAdapter {
@@ -363,7 +409,7 @@ public class DownloadsActivity extends Activity {
             del.setFocusable(false);
             del.setFocusableInTouchMode(false);
             del.setContentDescription(getString(R.string.downloads_remove));
-            del.setOnClickListener(v -> remove(r));
+            del.setOnClickListener(v -> confirmRemove(r));
             row.setOnClickListener(v -> open(r));
             return row;
         }

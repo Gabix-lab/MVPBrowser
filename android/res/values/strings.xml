@@ -207,7 +207,11 @@
     <string name="downloads_status_paused">Szüneteltetve</string>
     <string name="downloads_status_failed">Sikertelen</string>
     <string name="downloads_status_success">Kész · %1$s</string>
-    <string name="downloads_remove">Eltávolítás a listából</string>
+    <string name="downloads_remove">Törlés az eszközről</string>
+    <string name="downloads_delete_title">Törlés az eszközről</string>
+    <string name="downloads_delete_message">%1$s\n\nTörlöd a fájlt az eszközről? Ez a művelet nem visszavonható.</string>
+    <string name="downloads_deleted">Fájl törölve az eszközről</string>
+    <string name="downloads_delete_failed">A fájl nem törölhető az eszközről</string>
     <string name="downloads_status_running_speed">%1$s / %2$s · %3$s</string>
     <string name="downloads_speed_mb">%1$s MB/s</string>
     <string name="download_bar_title">Letöltés elkezdődött</string>

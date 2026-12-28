@@ -1,6 +1,6 @@
 [package]
 name = "browser-core"
-version = "1.0.6"
+version = "1.0.7"
 edition = "2021"
 description = "MVP Browser (me.gabix.mvpbrowser): bongeszo mag (URL feloldas, sator blokkolas, elozmenyek) Androidra, JNI-n keresztul"
 
