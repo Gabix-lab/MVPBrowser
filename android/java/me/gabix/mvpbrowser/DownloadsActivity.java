@@ -8,6 +8,9 @@ import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -22,8 +25,10 @@ import android.widget.Toast;
 import org.json.JSONArray;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * Letoltesek kepernyo: az MVP Browserbol inditott letoltesek (DownloadManager ID-k
@@ -34,6 +39,10 @@ import java.util.Locale;
  * a kesz letoltest csak a listabol rejti el (a fajl a Letoltesek mappaban marad).
  */
 public class DownloadsActivity extends Activity {
+
+    /** Ha igy indul (nem for-result hivas, pl. a letoltes-csikbol), a bongeszoben megjelenitheto fajlt
+     *  kulon hivas nelkul, kozvetlenul a BrowserActivity-ben nyitjuk meg. */
+    public static final String EXTRA_FROM_BAR = "from_bar";
 
     private static final class Row {
         long id;
@@ -47,6 +56,21 @@ public class DownloadsActivity extends Activity {
     }
 
     private final List<Row> rows = new ArrayList<>();
+    // sebessegszamitas: id -> {utolso letoltott bajt, utolso minta ideje (elapsedRealtime)}
+    private final Map<Long, long[]> samples = new HashMap<>();
+    // id -> bytes/masodperc (csak a futó letolteseknel)
+    private final Map<Long, Double> speeds = new HashMap<>();
+    private final Handler ticker = new Handler(Looper.getMainLooper());
+    private boolean hasActive;
+    private final Runnable refreshTask = new Runnable() {
+        @Override
+        public void run() {
+            load();
+            if (hasActive) {
+                ticker.postDelayed(this, 1000L);
+            }
+        }
+    };
     private ListView list;
     private TextView empty;
     private TextView info;
@@ -68,6 +92,22 @@ public class DownloadsActivity extends Activity {
         load();
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        ticker.removeCallbacks(refreshTask);
+        load();
+        if (hasActive) {
+            ticker.postDelayed(refreshTask, 1000L);
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        ticker.removeCallbacks(refreshTask);
+    }
+
     private void load() {
         rows.clear();
         JSONArray ids = AppPrefs.getDownloadIds(this);
@@ -79,6 +119,7 @@ public class DownloadsActivity extends Activity {
             }
         }
         boolean pruned = false;
+        boolean active = false;
         if (!idList.isEmpty()) {
             long[] arr = new long[idList.size()];
             for (int i = 0; i < arr.length; i++) {
@@ -111,6 +152,27 @@ public class DownloadsActivity extends Activity {
                         if (TextUtils.isEmpty(r.title) && r.uri != null) {
                             r.title = Uri.decode(r.uri);
                         }
+                        // sebesseg mérése a futó letolteseknel (két minta kozotti bajtkulonbseg / ido)
+                        if (r.status == DownloadManager.STATUS_RUNNING) {
+                            active = true;
+                            long now = SystemClock.elapsedRealtime();
+                            long[] prev = samples.get(r.id);
+                            if (prev == null) {
+                                samples.put(r.id, new long[]{r.soFar, now});
+                            } else if (now - prev[1] >= 300) {
+                                if (r.soFar >= prev[0]) {
+                                    speeds.put(r.id, (r.soFar - prev[0]) * 1000.0 / (now - prev[1]));
+                                }
+                                samples.put(r.id, new long[]{r.soFar, now});
+                            }
+                        } else {
+                            if (r.status == DownloadManager.STATUS_PENDING
+                                    || r.status == DownloadManager.STATUS_PAUSED) {
+                                active = true;
+                            }
+                            samples.remove(r.id);
+                            speeds.remove(r.id);
+                        }
                         rows.add(r);
                         found.add(r.id);
                     }
@@ -129,6 +191,7 @@ public class DownloadsActivity extends Activity {
                 }
             }
         }
+        hasActive = active;
         java.util.Collections.sort(rows, (a, b) -> Long.compare(b.id, a.id));
 
         adapter.notifyDataSetChanged();
@@ -164,15 +227,28 @@ public class DownloadsActivity extends Activity {
         return String.format(Locale.getDefault(), "%.2f GB", mb / 1024.0);
     }
 
+    /** Aktualis letoltesi sebesseg MB/s-ben (mindig MB/s, ket tizedessel). */
+    private String speedText(double bytesPerSec) {
+        double mbps = Math.max(0.0, bytesPerSec) / (1024.0 * 1024.0);
+        String num = mbps >= 10.0
+                ? String.format(Locale.getDefault(), "%.1f", mbps)
+                : String.format(Locale.getDefault(), "%.2f", mbps);
+        return getString(R.string.downloads_speed_mb, num);
+    }
+
     private String statusText(Row r) {
         switch (r.status) {
             case DownloadManager.STATUS_SUCCESSFUL:
                 return getString(R.string.downloads_status_success, humanBytes(r.total >= 0 ? r.total : r.soFar));
-            case DownloadManager.STATUS_RUNNING:
-                if (r.total > 0) {
-                    return getString(R.string.downloads_status_running, humanBytes(r.soFar), humanBytes(r.total));
+            case DownloadManager.STATUS_RUNNING: {
+                String total = r.total > 0 ? humanBytes(r.total) : "?";
+                Double bps = speeds.get(r.id);
+                if (bps != null && bps > 0) {
+                    return getString(R.string.downloads_status_running_speed,
+                            humanBytes(r.soFar), total, speedText(bps));
                 }
-                return getString(R.string.downloads_status_running, humanBytes(r.soFar), "?");
+                return getString(R.string.downloads_status_running, humanBytes(r.soFar), total);
+            }
             case DownloadManager.STATUS_PAUSED:
                 return getString(R.string.downloads_status_paused);
             case DownloadManager.STATUS_PENDING:
@@ -207,6 +283,16 @@ public class DownloadsActivity extends Activity {
             // kepnezegetoben vagy videolejatszoban nyitja meg
             if (LocalFiles.isContent(u) && (LocalFiles.isRenderable(this, u)
                     || LocalFiles.isImage(this, u) || LocalFiles.isVideo(this, u))) {
+                if (getIntent().getBooleanExtra(EXTRA_FROM_BAR, false)) {
+                    // nem for-result hivas (pl. a letoltes-csikbol nyitva): a bongeszoben nyitjuk meg
+                    Intent b = new Intent(this, BrowserActivity.class);
+                    b.setAction(Intent.ACTION_VIEW);
+                    b.setData(u);
+                    b.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                    startActivity(b);
+                    finish();
+                    return;
+                }
                 setResult(RESULT_OK, new Intent().setData(u));
                 finish();
                 return;
@@ -233,6 +319,8 @@ public class DownloadsActivity extends Activity {
             }
         }
         AppPrefs.removeDownload(this, r.id);
+        samples.remove(r.id);
+        speeds.remove(r.id);
         load();
     }
 

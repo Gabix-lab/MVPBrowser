@@ -97,7 +97,7 @@ import java.util.Set;
  * minimalista eszkoztar. A bongeszo "esze" (URL feloldas, sator blokkolas,
  * elozmenyek) a Rust magban el, ezt a NativeCore-on keresztul erjuk el.
  */
-public class BrowserActivity extends Activity {
+public class BrowserActivity extends Activity implements DownloadBar.Host {
 
     /** Alapertelmezett kezdolap (a tenyleges kezdolap az AppPrefs-ban allithato). */
     private static final String HOME_PAGE = AppPrefs.DEFAULT_HOME;
@@ -333,6 +333,8 @@ public class BrowserActivity extends Activity {
 
     // videolink-sav a kepernyo tetejen (az oldal <video> elemeihez tartozo linkek)
     private LinearLayout videoBar;
+    // letoltes-csik a kepernyo tetejen (letoltes inditasakor jelenik meg)
+    private LinearLayout downloadBar;
 
     // az url sav torlo (x) ikonja
     private Drawable clearIcon;
@@ -383,6 +385,7 @@ public class BrowserActivity extends Activity {
         findInput = findViewById(R.id.findInput);
         findCount = findViewById(R.id.findCount);
         videoBar = findViewById(R.id.videoBar);
+        downloadBar = findViewById(R.id.downloadBar);
         tabOverview = findViewById(R.id.tabOverview);
         tabSearch = findViewById(R.id.tabSearch);
         tabGrid = findViewById(R.id.tabGrid);
@@ -2425,7 +2428,9 @@ public class BrowserActivity extends Activity {
             long downloadId = dm.enqueue(request);
             // a letoltes ID-jet elmentjuk, hogy a Letoltesek kepernyon listazhassuk
             AppPrefs.addDownload(this, downloadId);
-            toast(getString(R.string.download_started));
+            DownloadBar.show(this, downloadBar, fileName,
+                    getColor(R.color.accent), getColor(R.color.text_secondary),
+                    R.drawable.bg_url, this);
         } catch (Exception e) {
             toast(getString(R.string.download_failed));
         }
@@ -3001,7 +3006,7 @@ public class BrowserActivity extends Activity {
                 startActivityForResult(new Intent(this, BookmarksActivity.class), REQ_BOOKMARKS);
                 return;
             case MENU_DOWNLOADS:
-                startActivityForResult(new Intent(this, DownloadsActivity.class), REQ_DOWNLOADS);
+                openDownloads();
                 return;
             case MENU_OPEN_FILE:
                 pickFile();
@@ -3793,6 +3798,11 @@ public class BrowserActivity extends Activity {
         // a "Bingeszesi adatok torlese" kepernyo a "Lapok" kartyahoz tudni akarja a nyitott lapok szamat
         i.putExtra(HistoryActivity.EXTRA_OPEN_TABS, tabs.size());
         startActivityForResult(i, REQ_HISTORY);
+    }
+
+    @Override
+    public void openDownloads() {
+        startActivityForResult(new Intent(this, DownloadsActivity.class), REQ_DOWNLOADS);
     }
 
     @Override

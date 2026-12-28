@@ -45,7 +45,7 @@ import java.nio.charset.StandardCharsets;
  *   megkoppintott elem a forrasban kijelolodik (a rejto osszehajtott reszek
  *   kinyilnak, es a forras-nezet odagordul az elemhez; nincs kulon informacios ablak).
  */
-public class SourceActivity extends Activity {
+public class SourceActivity extends Activity implements DownloadBar.Host {
 
     public static final String EXTRA_FILE = "file";
     public static final String EXTRA_URL = "url";
@@ -633,6 +633,14 @@ public class SourceActivity extends Activity {
                         // csak az adott oldalhoz tartozik, nincs teendő
                     }
                 });
+    }
+
+    /** A letoltes-csik koppintasara a Letoltesek kepernyo (nem for-result hivas: a bongeszoben nyit). */
+    @Override
+    public void openDownloads() {
+        Intent i = new Intent(this, DownloadsActivity.class);
+        i.putExtra(DownloadsActivity.EXTRA_FROM_BAR, true);
+        startActivity(i);
     }
 
     /** http/https link megnyitasa a fonezetben (a BrowserActivity a mar futó példányt kapja meg). */

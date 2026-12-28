@@ -208,6 +208,12 @@
     <string name="downloads_status_failed">Sikertelen</string>
     <string name="downloads_status_success">Kész · %1$s</string>
     <string name="downloads_remove">Eltávolítás a listából</string>
+    <string name="downloads_status_running_speed">%1$s / %2$s · %3$s</string>
+    <string name="downloads_speed_mb">%1$s MB/s</string>
+    <string name="download_bar_title">Letöltés elkezdődött</string>
+    <string name="download_bar_details">Részletek</string>
+    <string name="download_bar_open_cd">Letöltések megnyitása: %1$s</string>
+    <string name="download_bar_close">Letöltés-csík elrejtése</string>
     <string name="dl_notif_channel">Letöltések</string>
     <string name="dl_notif_channel_desc">A böngészőből indított kép- és videóletöltések értesítései</string>
     <string name="dl_notif_open">Koppintson a megnyitáshoz</string>

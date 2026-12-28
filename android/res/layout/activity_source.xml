@@ -155,6 +155,19 @@
         android:paddingBottom="4dp"
         android:visibility="gone" />
 
+    <!-- Letoltes-csik: letoltes inditasakor rovid idore megjelenik, koppintasra a Letoltesek -->
+    <LinearLayout
+        android:id="@+id/downloadBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/source_bar"
+        android:orientation="vertical"
+        android:paddingStart="2dp"
+        android:paddingEnd="4dp"
+        android:paddingTop="2dp"
+        android:paddingBottom="2dp"
+        android:visibility="gone" />
+
     <!-- Osztott kepernyo: allitasban egymas alatt, fekvoben egymas mellett -->
     <LinearLayout
         android:id="@+id/split"
