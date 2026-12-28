@@ -26,7 +26,7 @@ pub fn resolve_input_with_search(input: &str, homepage: &str, search_prefix: &st
     }
 
     let lower = t.to_ascii_lowercase();
-    for scheme in ["http://", "https://", "about:", "file:", "data:", "javascript:"] {
+    for scheme in ["http://", "https://", "about:", "file:", "content://", "data:", "javascript:"] {
         if lower.starts_with(scheme) {
             return t.to_string();
         }
@@ -170,6 +170,11 @@ mod tests {
         assert_eq!(resolve_input("https://example.com", HOME), "https://example.com");
         assert_eq!(resolve_input("about:blank", HOME), "about:blank");
         assert_eq!(resolve_input("HTTPS://Example.com", HOME), "HTTPS://Example.com");
+        assert_eq!(
+            resolve_input("content://com.android.providers.downloads.documents/document/42", HOME),
+            "content://com.android.providers.downloads.documents/document/42"
+        );
+        assert_eq!(resolve_input("file:///sdcard/Download/oldal.html", HOME), "file:///sdcard/Download/oldal.html");
     }
 
     #[test]

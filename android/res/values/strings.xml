@@ -139,6 +139,9 @@
     <string name="about_title">Névjegy</string>
     <string name="about_text">MVP Browser %1$s\n\nA felület és a mag Rustban íródott (URL-feloldás, sávszűrő, előzmények), az oldalak megjelenítését az Android rendszer WebView-ja (Chromium) végzi.\n\nCsomag: me.gabix.mvpbrowser\nKezdőlap: Google\nKereső: Google\nSütik: engedélyezve (első és harmadik féltől is, a Google-bejelentkezéshez)\nGoogle-fiók: bejelentkezés a menüből\nBlokkolt kérések ebben a munkamenetben: %2$d</string>
     <string name="no_app_to_open">Nincs alkalmazás, ami meg tudná nyitni.</string>
+    <string name="open_file_with">Fájl megnyitása ezzel</string>
+    <string name="no_file_picker">Nincs fájlválasztó alkalmazás a készüléken.</string>
+    <string name="open_file_failed">A fájlt nem sikerült megnyitni.</string>
     <string name="popup_title">Előugró ablak</string>
     <string name="download_started">Letöltés elindítva</string>
     <string name="download_failed">A letöltés nem indítható.</string>
@@ -218,6 +221,7 @@
     <string name="menu_new_private_tab">Új privát lap</string>
     <string name="menu_bookmarks">Könyvjelzők</string>
     <string name="menu_downloads">Letöltések</string>
+    <string name="menu_open_file">Fájl megnyitása</string>
     <string name="menu_bookmark_add">Oldal könyvjelzőzése</string>
     <string name="menu_bookmark_remove">Könyvjelző eltávolítása</string>
     <string name="menu_site_exempt_on">Ne blokkoljon ezen az oldalon</string>

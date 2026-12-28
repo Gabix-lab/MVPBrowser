@@ -167,6 +167,7 @@ public class BrowserActivity extends Activity {
     private static final int MENU_DESKTOP = 17;
     private static final int MENU_SETTINGS = 18;
     private static final int MENU_FILTERS = 19;
+    private static final int MENU_OPEN_FILE = 20;
 
     /** Google-fiók bejelentkező oldala (a Google a beagyazott, "wv" WebView-okat elutasitja). */
     private static final String LOGIN_PAGE = "https://accounts.google.com/";
@@ -179,6 +180,10 @@ public class BrowserActivity extends Activity {
     private static final int REQ_BOOKMARKS = 202;
     private static final int REQ_SETTINGS = 203;
     private static final int REQ_FILTERS = 204;
+    /** Fajlvalaszto (rendszer FAJLVALASZTO -> helyi fajl megnyitasa). */
+    private static final int REQ_OPEN_FILE = 205;
+    /** Letoltesek kepernyo (eredmeny: a megnyitando letoltott fajl content:// URI-je). */
+    private static final int REQ_DOWNLOADS = 206;
 
     /** Egyszerre ennyi lap lehet nyitva. */
     private static final int MAX_TABS = 10;
@@ -402,7 +407,12 @@ public class BrowserActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(true);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         s.setSafeBrowsingEnabled(true);
-        s.setAllowFileAccess(false);
+        // Helyi fajlok megnyitasa: file:// hivatkozasok (csak az app altal olvashato utak)
+        // es content:// URI-k (a rendszer fajlvalasztojabol vagy mas appbol erkezo fajlok).
+        // Idegen oldal nem tud file:// aleroforrast betolteni (allowFileAccessFromFileURLs
+        // alapertelmezesben hamis).
+        s.setAllowFileAccess(true);
+        s.setAllowContentAccess(true);
         // Eloug ro ablakok (window.open / target=_blank) engedelyezve: a Google
         // "Bejelentkezes Google-fiokkal" (Identity Services) folyamata kulon
         // ablakban fut, es csak igy tud visszajelzest kuldeni a megnyito oldalnak.
@@ -807,7 +817,16 @@ public class BrowserActivity extends Activity {
         if (isHomeUrl(url)) {
             return "";
         }
+        if (LocalFiles.isLocal(url)) {
+            // helyi fajl: az URL helyett a fajl neve latszik
+            return LocalFiles.displayName(this, Uri.parse(url));
+        }
         return url;
+    }
+
+    /** Web (http/https) URL-e; csak ezek kerulnek az elozmenyekbe es a munkamenetbe. */
+    private static boolean isWebUrl(String url) {
+        return url != null && (url.startsWith("http://") || url.startsWith("https://"));
     }
 
     /** A beallitott kezdolap-e az URL (ilyenkor az url sav ures). */
@@ -875,6 +894,13 @@ public class BrowserActivity extends Activity {
             return false;
         }
         String action = intent.getAction();
+        // helyi fajl megnyitasa mas appbol (file:// vagy content:// hivatkozas)
+        if (Intent.ACTION_VIEW.equals(action) && intent.getData() != null
+                && LocalFiles.isLocal(intent.getData().toString())) {
+            lastBackPress = 0L;
+            openLocalUri(intent.getData());
+            return true;
+        }
         String target = null;
         if (Intent.ACTION_VIEW.equals(action) && intent.getDataString() != null) {
             target = intent.getDataString();
@@ -1782,8 +1808,10 @@ public class BrowserActivity extends Activity {
                 openIntentUri(uri.toString(), tab);
                 return true;
             }
+            // a file:// es content:// hivatkozasokat a WebView tolti be (helyi fajlok megnyitasa)
             if ("http".equals(scheme) || "https".equals(scheme) || "about".equals(scheme)
-                    || "data".equals(scheme) || "javascript".equals(scheme) || "blob".equals(scheme)) {
+                    || "data".equals(scheme) || "javascript".equals(scheme) || "blob".equals(scheme)
+                    || "file".equals(scheme) || "content".equals(scheme)) {
                 if (tab != null && tab.privateTab && ("http".equals(scheme) || "https".equals(scheme))) {
                     handlePrivateNavigation(tab, uri);
                 }
@@ -1923,8 +1951,13 @@ public class BrowserActivity extends Activity {
                 if (url != null) {
                     tab.url = url;
                 }
+                // helyi fajl: ha az oldalnak nincs cime, a fajl neve legyen a lap cime
+                if (url != null && LocalFiles.isLocal(url) && (title.isEmpty() || title.equals(url))) {
+                    title = LocalFiles.displayName(BrowserActivity.this, Uri.parse(url));
+                }
                 tab.title = title;
-                if (url != null) {
+                // helyi fajlok nem kerulnek az elozmenyekbe
+                if (url != null && isWebUrl(url)) {
                     if (tab.privateTab) {
                         // privat lap: nem kerul az elozmenyekbe
                         handlePrivatePageFinished(tab, url, title);
@@ -2331,6 +2364,79 @@ public class BrowserActivity extends Activity {
         }
     }
 
+    // ---------------------------------------------------------------- helyi fajlok
+
+    /** "Fajl megnyitasa": a rendszer fajlvalasztoja (Storage Access Framework). */
+    private void pickFile() {
+        try {
+            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            i.setType("*/*");
+            startActivityForResult(i, REQ_OPEN_FILE);
+        } catch (Exception e) {
+            toast(getString(R.string.no_file_picker));
+        }
+    }
+
+    /**
+     * Helyi fajl megnyitasa. Ha a WebView meg tudja jeleniteni (HTML, szoveg, JSON/XML,
+     * kep, SVG), uj lapon nyitjuk; kulonben a rendszer megfelelo alkalmazasanak adjuk at.
+     */
+    private void openLocalUri(Uri uri) {
+        if (uri == null) {
+            return;
+        }
+        String scheme = uri.getScheme();
+        if (!"content".equals(scheme) && !"file".equals(scheme)) {
+            return;
+        }
+        if ("content".equals(scheme)) {
+            // a fajlvalaszto altal adott olvasasi jog megmarad az app ujrainditasa utan is
+            try {
+                getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            } catch (Exception ignored) {
+            }
+        }
+        if (LocalFiles.isRenderable(this, uri)) {
+            openLocalTab(uri.toString());
+        } else {
+            openLocalExternally(uri);
+        }
+    }
+
+    /** Helyi fajl megnyitasa uj lapon (vagy az aktiv ures/kezdolapi lapon). */
+    private void openLocalTab(String url) {
+        lastBackPress = 0L;
+        urlBar.clearFocus();
+        if (active == null) {
+            openTab(url, true, false, false);
+        } else if (isBlankTab(active)) {
+            active.errorPageShowing = false;
+            active.failedUrl = null;
+            active.pendingSource = false;
+            active.url = url;
+            if (webView != null) {
+                webView.loadUrl(url);
+            }
+        } else if (openTab(url, true, false, false) == null) {
+            // betelt a lapkeret: az aktiv lapban nyitjuk meg
+            navigateTo(url);
+        }
+    }
+
+    /** Nem megjelenitheto helyi fajl (PDF, DOCX, ZIP...) atadasa a megfelelo alkalmazasnak. */
+    private void openLocalExternally(Uri uri) {
+        try {
+            String mime = LocalFiles.mimeType(this, uri);
+            Intent i = new Intent(Intent.ACTION_VIEW);
+            i.setDataAndType(uri, TextUtils.isEmpty(mime) ? "*/*" : mime);
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(Intent.createChooser(i, getString(R.string.open_file_with)));
+        } catch (Exception e) {
+            toast(getString(R.string.no_app_to_open));
+        }
+    }
+
     // ---------------------------------------------------------------- baratsagos hibaoldal
 
     /** Van-e aktualis internetkapcsolat (Wi-Fi vagy mobiladat). */
@@ -2588,6 +2694,7 @@ public class BrowserActivity extends Activity {
         addMenuItem(ids, labels, MENU_HISTORY, getString(R.string.menu_history));
         addMenuItem(ids, labels, MENU_BOOKMARKS, getString(R.string.menu_bookmarks));
         addMenuItem(ids, labels, MENU_DOWNLOADS, getString(R.string.menu_downloads));
+        addMenuItem(ids, labels, MENU_OPEN_FILE, getString(R.string.menu_open_file));
         if (pageUrl != null) {
             addMenuItem(ids, labels, MENU_BOOKMARK_TOGGLE,
                     getString(bookmarked ? R.string.menu_bookmark_remove : R.string.menu_bookmark_add));
@@ -2645,7 +2752,10 @@ public class BrowserActivity extends Activity {
                 startActivityForResult(new Intent(this, BookmarksActivity.class), REQ_BOOKMARKS);
                 return;
             case MENU_DOWNLOADS:
-                startActivity(new Intent(this, DownloadsActivity.class));
+                startActivityForResult(new Intent(this, DownloadsActivity.class), REQ_DOWNLOADS);
+                return;
+            case MENU_OPEN_FILE:
+                pickFile();
                 return;
             case MENU_BOOKMARK_TOGGLE:
                 toggleBookmark();
@@ -2987,7 +3097,7 @@ public class BrowserActivity extends Activity {
      */
     private void injectCosmetic(WebView view, String url) {
         if (view == null || url == null || url.isEmpty() || url.startsWith("about:")
-                || url.startsWith("data:") || url.startsWith("javascript:")) {
+                || url.startsWith("data:") || url.startsWith("javascript:") || LocalFiles.isLocal(url)) {
             return;
         }
         boolean blocking;
@@ -3086,7 +3196,9 @@ public class BrowserActivity extends Activity {
                     continue;
                 }
                 String u = t.url;
-                if (u == null || !(u.startsWith("http://") || u.startsWith("https://"))) {
+                // a weboldalak mellett a content:// helyi fajlok is menthetoek (a fajlvalaszto
+                // altal adott tartos olvasasi jog miatt ujrainditas utan is megnyilnak)
+                if (u == null || !(isWebUrl(u) || u.startsWith("content://"))) {
                     continue;
                 }
                 JSONObject o = new JSONObject();
@@ -3135,7 +3247,7 @@ public class BrowserActivity extends Activity {
                 continue;
             }
             String u = o.optString("u", "");
-            if (!(u.startsWith("http://") || u.startsWith("https://"))) {
+            if (!(isWebUrl(u) || u.startsWith("content://"))) {
                 continue;
             }
             Tab t = openTab(u, false, false, false);
@@ -3218,6 +3330,17 @@ public class BrowserActivity extends Activity {
                         && !isHomeUrl(active.url)) {
                     active.view.reload();
                 }
+            }
+        } else if (requestCode == REQ_OPEN_FILE && resultCode == RESULT_OK && data != null) {
+            Uri picked = data.getData();
+            if (picked != null) {
+                openLocalUri(picked);
+            }
+        } else if (requestCode == REQ_DOWNLOADS && resultCode == RESULT_OK && data != null) {
+            // a Letoltesek kepernyon valasztott, bongeszoben megjelenitheto fajl
+            Uri picked = data.getData();
+            if (picked != null) {
+                openLocalUri(picked);
             }
         }
     }

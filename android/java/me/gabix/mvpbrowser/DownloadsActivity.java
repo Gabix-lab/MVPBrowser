@@ -27,8 +27,10 @@ import java.util.Locale;
 
 /**
  * Letoltesek kepernyo: az MVP Browserbol inditott letoltesek (DownloadManager ID-k
- * az AppPrefs-ban) allapota. Keszen levo letoltesre koppintva az ACTION_VIEW
- * megnyitja a letoltott fajlt; az x gomb a meg futo letoltest megszakitja,
+ * az AppPrefs-ban) allapota. Keszen levo letoltesre koppintva a bongeszoben
+ * megjelenitheto fajl (HTML, szoveg, JSON/XML, kep, SVG) a BrowserActivity-ben uj
+ * lapon nyilik meg, az egyeb fajlt az ACTION_VIEW a rendszer megfelelo alkalmazasaban
+ * nyitja meg; az x gomb a meg futo letoltest megszakitja,
  * a kesz letoltest csak a listabol rejti el (a fajl a Letoltesek mappaban marad).
  */
 public class DownloadsActivity extends Activity {
@@ -200,6 +202,14 @@ public class DownloadsActivity extends Activity {
             if (u == null) {
                 u = Uri.parse(r.uri);
             }
+            // a bongeszoben megjelenitheto fajl (HTML, szoveg, JSON/XML, kep, SVG):
+            // visszaadjuk a BrowserActivity-nek, ami uj lapon nyitja meg
+            if (LocalFiles.isContent(u) && LocalFiles.isRenderable(this, u)) {
+                setResult(RESULT_OK, new Intent().setData(u));
+                finish();
+                return;
+            }
+            // egyeb fajl (PDF, DOCX, ZIP, APK...): a rendszer megfelelo alkalmazasaban
             Intent i = new Intent(Intent.ACTION_VIEW);
             i.setDataAndType(u, TextUtils.isEmpty(r.mime) ? "*/*" : r.mime);
             i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
